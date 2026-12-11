@@ -13,6 +13,8 @@ export type CategoryId =
 
 export type DeliveryKind = "onsite" | "remote" | "hybrid";
 
+export type SortOption = "top-rated" | "most-reviewed" | "lowest-price" | "fastest";
+
 export type CategoryMeta = {
   id: CategoryId;
   label: BiText;
@@ -21,10 +23,21 @@ export type CategoryMeta = {
   suggestedPrice: number;
   accent: string;
   bgTint: string;
+  emoji: string;
+};
+
+export type CustomerReview = {
+  id: string;
+  author: string;
+  roleTag: BiText;
+  stars: number;
+  dateLabel: BiText;
+  comment: BiText;
 };
 
 export type ServiceProviderListing = {
   id: string;
+  isMine?: boolean;
   providerName: string;
   providerNameUr: string;
   initials: string;
@@ -40,257 +53,181 @@ export type ServiceProviderListing = {
   cityUr: string;
   area: BiText;
   etaOrSpeed: BiText;
-  distanceKm?: number;
+  etaMinutes: number;
   title: BiText;
   summary: BiText;
   startingPrice: number;
   priceUnit: BiText;
   rating: number;
   reviewsCount: number;
+  fiveStarPct: number;
   completedJobs: number;
   skills: BiText[];
-  sampleReview: {
-    author: string;
-    text: BiText;
-  };
-};
-
-export type OpenCustomerRequest = {
-  id: string;
-  customerName: string;
-  customerInitials: string;
-  customerBadge: BiText;
-  category: Exclude<CategoryId, "all">;
-  urgent: boolean;
-  title: BiText;
-  detail: BiText;
-  location: BiText;
-  city: string;
-  budgetPkr: number;
-  postedAgo: BiText;
-  distanceKm?: number;
-  paymentMethod: "Cash" | "Raast" | "JazzCash" | "EasyPaisa";
-};
-
-export type QuickUrgentPreset = {
-  id: string;
-  category: Exclude<CategoryId, "all">;
-  urgent: boolean;
-  label: BiText;
-  promptTitle: BiText;
-  suggestedPrice: number;
-  etaHint: BiText;
+  reviews: CustomerReview[];
 };
 
 export const categories: CategoryMeta[] = [
   {
     id: "all",
     label: { en: "All Services", ur: "تمام خدمات" },
-    short: { en: "Everything", ur: "سب کچھ" },
+    short: { en: "All", ur: "سب کچھ" },
     kind: "all",
     suggestedPrice: 1500,
     accent: "#16424a",
-    bgTint: "#e3eff1",
+    bgTint: "#e3f3f5",
+    emoji: "✨",
   },
   {
     id: "electrician",
-    label: { en: "Electrician", ur: "الیکٹریشن / بجلی" },
+    label: { en: "Electrician", ur: "الیکٹریشن" },
     short: { en: "Electrician", ur: "الیکٹریشن" },
     kind: "urgent",
-    suggestedPrice: 1200,
-    accent: "#d97706",
-    bgTint: "#fef3c7",
+    suggestedPrice: 1000,
+    accent: "#c25e00",
+    bgTint: "#fff2cc",
+    emoji: "⚡",
   },
   {
     id: "plumber",
-    label: { en: "Plumber", ur: "پلمبر / پانی" },
+    label: { en: "Plumber", ur: "پلمبر" },
     short: { en: "Plumber", ur: "پلمبر" },
     kind: "urgent",
-    suggestedPrice: 1100,
+    suggestedPrice: 950,
     accent: "#0369a1",
-    bgTint: "#e0f2fe",
-  },
-  {
-    id: "ac",
-    label: { en: "AC & Appliances", ur: "اے سی اور مرمت" },
-    short: { en: "AC Repair", ur: "اے سی مرمت" },
-    kind: "urgent",
-    suggestedPrice: 2200,
-    accent: "#0f766e",
-    bgTint: "#ccfbf1",
+    bgTint: "#e3f2ff",
+    emoji: "🔧",
   },
   {
     id: "cleaning",
-    label: { en: "Cleaning & Help", ur: "صفائی اور مددگار" },
+    label: { en: "Home Cleaner", ur: "گھر کی صفائی" },
     short: { en: "Cleaner", ur: "صفائی" },
     kind: "urgent",
     suggestedPrice: 1500,
-    accent: "#15803d",
-    bgTint: "#dcfce7",
+    accent: "#0d8558",
+    bgTint: "#dff8ee",
+    emoji: "🫧",
+  },
+  {
+    id: "ac",
+    label: { en: "AC & Appliances", ur: "اے سی مرمت" },
+    short: { en: "AC Repair", ur: "اے سی" },
+    kind: "urgent",
+    suggestedPrice: 1800,
+    accent: "#0f766e",
+    bgTint: "#d7f5f2",
+    emoji: "❄️",
   },
   {
     id: "programmer",
-    label: { en: "Programmer", ur: "پروگرامر / کوڈنگ" },
+    label: { en: "Programmer", ur: "پروگرامر" },
     short: { en: "Programmer", ur: "پروگرامر" },
     kind: "digital",
-    suggestedPrice: 4500,
-    accent: "#16424a",
-    bgTint: "#e3eff1",
+    suggestedPrice: 4000,
+    accent: "#4c1d95",
+    bgTint: "#efeafe",
+    emoji: "💻",
   },
   {
     id: "video",
     label: { en: "Video Editor", ur: "ویڈیو ایڈیٹر" },
-    short: { en: "Video Edit", ur: "ویڈیو ایڈٹ" },
+    short: { en: "Video Editor", ur: "ویڈیو ایڈیٹر" },
     kind: "digital",
-    suggestedPrice: 3000,
-    accent: "#be123c",
-    bgTint: "#ffe4e6",
+    suggestedPrice: 2800,
+    accent: "#be185d",
+    bgTint: "#fde8f3",
+    emoji: "🎬",
   },
   {
     id: "design",
-    label: { en: "Graphic Design", ur: "گرافک ڈیزائنر" },
+    label: { en: "Graphic Design", ur: "گرافک ڈیزائن" },
     short: { en: "Designer", ur: "ڈیزائنر" },
     kind: "digital",
     suggestedPrice: 2500,
-    accent: "#9a3412",
-    bgTint: "#ffedd5",
+    accent: "#c2410c",
+    bgTint: "#ffede8",
+    emoji: "🎨",
   },
   {
     id: "tutor",
-    label: { en: "Home & Online Tutor", ur: "ہوم و آن لائن ٹیوٹر" },
+    label: { en: "Tutor & Mentor", ur: "ٹیوٹر" },
     short: { en: "Tutor", ur: "ٹیوٹر" },
     kind: "digital",
-    suggestedPrice: 2000,
+    suggestedPrice: 1800,
     accent: "#1d4ed8",
-    bgTint: "#dbeafe",
+    bgTint: "#e6eeff",
+    emoji: "📚",
   },
 ];
 
 export const citiesList = [
-  { id: "All", en: "All Cities & Remote", ur: "تمام شہر اور آن لائن" },
+  { id: "All", en: "All Cities & Online", ur: "تمام شہر اور آن لائن" },
   { id: "Lahore", en: "Lahore", ur: "لاہور" },
   { id: "Karachi", en: "Karachi", ur: "کراچی" },
   { id: "Islamabad", en: "Islamabad", ur: "اسلام آباد" },
   { id: "Rawalpindi", en: "Rawalpindi", ur: "راولپنڈی" },
-  { id: "Remote", en: "Remote / Online", ur: "آن لائن / ریموٹ" },
+  { id: "Remote", en: "Online / Remote", ur: "آن لائن / ریموٹ" },
 ] as const;
 
-export const quickUrgentPresets: QuickUrgentPreset[] = [
+export const popularSearches: {
+  label: BiText;
+  query: string;
+  category: CategoryId;
+  bg: string;
+  color: string;
+}[] = [
   {
-    id: "preset-elec",
+    label: { en: "⚡ Urgent Electrician", ur: "⚡ فوری الیکٹریشن" },
+    query: "",
     category: "electrician",
-    urgent: true,
-    label: { en: "Urgent Electrician", ur: "فوری الیکٹریشن" },
-    promptTitle: {
-      en: "Main breaker / UPS wiring fault — need urgent checkup",
-      ur: "مین بریکر یا یو پی ایس کی خرابی — فوری چیک اپ درکار ہے",
-    },
-    suggestedPrice: 1200,
-    etaHint: { en: "Avg arrival 14 min", ur: "اوسط آمد 14 منٹ" },
+    bg: "#fff2cc",
+    color: "#9a4a00",
   },
   {
-    id: "preset-plumb",
+    label: { en: "🔧 Plumber Near Me", ur: "🔧 قریبی پلمبر" },
+    query: "",
     category: "plumber",
-    urgent: true,
-    label: { en: "Pipe Leak / Plumber", ur: "پائپ لیک / پلمبر" },
-    promptTitle: {
-      en: "Kitchen & washroom tap leak + water motor pressure fix",
-      ur: "کچن کے نل کی لیکیج اور پانی کی موٹر کی مرمت",
-    },
-    suggestedPrice: 1100,
-    etaHint: { en: "Avg arrival 18 min", ur: "اوسط آمد 18 منٹ" },
+    bg: "#e3f2ff",
+    color: "#035388",
   },
   {
-    id: "preset-clean",
+    label: { en: "🫧 Home Cleaning", ur: "🫧 گھر کی صفائی" },
+    query: "",
     category: "cleaning",
-    urgent: true,
-    label: { en: "Home Deep Cleaning", ur: "گھر کی مکمل صفائی" },
-    promptTitle: {
-      en: "3-room lounge, kitchen & sofa deep cleaning today",
-      ur: "آج 3 کمروں، کچن اور صوفوں کی مکمل صفائی",
-    },
-    suggestedPrice: 2200,
-    etaHint: { en: "Same-day team", ur: "آج ہی دستیاب" },
+    bg: "#dff8ee",
+    color: "#0b6b46",
   },
   {
-    id: "preset-code",
+    label: { en: "💻 Programmer / Web Fix", ur: "💻 پروگرامر / ویب سائٹ" },
+    query: "",
     category: "programmer",
-    urgent: false,
-    label: { en: "Fix Website / App Bug", ur: "ویب سائٹ / ایپ بَگ فکس" },
-    promptTitle: {
-      en: "Fix Next.js / Shopify checkout bug & deploy tonight",
-      ur: "ویب سائٹ یا شاپ فائی کا مسئلہ آج رات حل کریں",
-    },
-    suggestedPrice: 4500,
-    etaHint: { en: "Replies in 4 min", ur: "4 منٹ میں جواب" },
+    bg: "#efeafe",
+    color: "#4c1d95",
   },
   {
-    id: "preset-video",
+    label: { en: "🎬 Video & Reels Editor", ur: "🎬 ویڈیو ایڈیٹر" },
+    query: "",
     category: "video",
-    urgent: false,
-    label: { en: "Reels & Video Edit", ur: "ریلز اور ویڈیو ایڈیٹنگ" },
-    promptTitle: {
-      en: "Edit 3 punchy Instagram Reels / TikToks with captions",
-      ur: "کیپشنز کے ساتھ 3 شاندار انسٹاگرام ریلز ایڈٹ کریں",
-    },
-    suggestedPrice: 3000,
-    etaHint: { en: "24h delivery", ur: "24 گھنٹے میں مکمل" },
+    bg: "#fde8f3",
+    color: "#9d174d",
+  },
+  {
+    label: { en: "❄️ AC Service", ur: "❄️ اے سی سروس" },
+    query: "",
+    category: "ac",
+    bg: "#d7f5f2",
+    color: "#0f625c",
   },
 ];
 
 export const initialListings: ServiceProviderListing[] = [
   {
-    id: "srv-tariq",
-    providerName: "Ustad Tariq Mahmood",
-    providerNameUr: "استاد طارق محمود",
-    initials: "TM",
-    avatarBg: "#16424a",
-    avatarText: "#c8f169",
-    personaTag: { en: "Master Ustad · 15 yrs", ur: "سینئر استاد · 15 سال تجربہ" },
-    category: "electrician",
-    deliveryKind: "onsite",
-    urgentReady: true,
-    online: true,
-    cnicVerified: true,
-    city: "Lahore",
-    cityUr: "لاہور",
-    area: { en: "Johar Town & Gulberg", ur: "جوہر ٹاؤن اور گلبرگ" },
-    etaOrSpeed: { en: "Arrives in ~12 min", ur: "12 منٹ میں آمد" },
-    distanceKm: 1.6,
-    title: {
-      en: "24/7 Emergency Electrician — Breaker, UPS, Solar & Wiring",
-      ur: "ایمرجنسی الیکٹریشن — بریکر، یو پی ایس، سولر اور وائرنگ",
-    },
-    summary: {
-      en: "Fast, honest fault diagnosis for homes & shops. Brings full digital multimeter & genuine spare breakers.",
-      ur: "گھروں اور دکانوں کے بجلی کے مسائل کا فوری اور تسلی بخش حل۔ مکمل اوزار ہمراہ۔",
-    },
-    startingPrice: 1000,
-    priceUnit: { en: "visit + inspection", ur: "وزٹ اور معائنہ" },
-    rating: 4.96,
-    reviewsCount: 318,
-    completedJobs: 412,
-    skills: [
-      { en: "UPS & Inverter", ur: "یو پی ایس / انورٹر" },
-      { en: "3-Phase DB Box", ur: "ڈی بی باکس" },
-      { en: "Solar Check", ur: "سولر چیک اپ" },
-    ],
-    sampleReview: {
-      author: "Mrs. Farida S.",
-      text: {
-        en: "Reached in 11 minutes at night when our main phase tripped. Very respectful to elders.",
-        ur: "رات کو بجلی خراب ہونے پر صرف 11 منٹ میں پہنچ گئے۔ نہایت بااخلاق کاریگر۔",
-      },
-    },
-  },
-  {
     id: "srv-zoya",
     providerName: "Zoya Siddiqui",
     providerNameUr: "زویا صدیقی",
     initials: "ZS",
-    avatarBg: "#112e28",
-    avatarText: "#eef9cf",
-    personaTag: { en: "FAST CS Grad · Full-Stack", ur: "فاسٹ یونیورسٹی · فل اسٹیک ڈیولپر" },
+    avatarBg: "#efeafe",
+    avatarText: "#4c1d95",
+    personaTag: { en: "Top Rated · Full-Stack Dev", ur: "ٹاپ ریٹڈ · فل اسٹیک ڈیولپر" },
     category: "programmer",
     deliveryKind: "remote",
     urgentReady: true,
@@ -298,129 +235,123 @@ export const initialListings: ServiceProviderListing[] = [
     cnicVerified: true,
     city: "Remote",
     cityUr: "آن لائن",
-    area: { en: "Islamabad / Remote Worldwide", ur: "اسلام آباد / آن لائن" },
-    etaOrSpeed: { en: "Starts in 10 min", ur: "10 منٹ میں کام شروع" },
+    area: { en: "Islamabad & Online", ur: "اسلام آباد اور آن لائن" },
+    etaOrSpeed: { en: "Replies in 5 mins", ur: "5 منٹ میں جواب" },
+    etaMinutes: 5,
     title: {
-      en: "Urgent React, Next.js, Python & Shopify Bug Fix or Feature",
-      ur: "ری ایکٹ، نیکسٹ جے ایس، پائتھن اور شاپ فائی بَگ فکسنگ",
+      en: "React, Next.js, Python & Shopify Website Build or Urgent Bug Fix",
+      ur: "ویب سائٹ، نیکسٹ جے ایس، پائتھن اور شاپ فائی بَگ فکسنگ",
     },
     summary: {
-      en: "Clean production code, payment gateway integration, API debugging, and fast deployment for founders & students.",
-      ur: "ویب سائٹس، ایپس اور پیمنٹ سسٹمز کی فوری کوڈنگ، بَگ فکسنگ اور ڈپلائمنٹ۔",
+      en: "Clean, reliable code for startups, students, and online stores — payment setup, UI polish, and fast bug fixes.",
+      ur: "آن لائن اسٹورز، طلبہ اور کاروبار کے لیے تیز رفتار اور معیاری ویب ڈیولپمنٹ۔",
     },
     startingPrice: 4000,
-    priceUnit: { en: "per sprint / fix", ur: "فی ٹاسک" },
-    rating: 4.98,
-    reviewsCount: 146,
-    completedJobs: 189,
+    priceUnit: { en: "starting price", ur: "ابتدائی ریٹ" },
+    rating: 4.99,
+    reviewsCount: 184,
+    fiveStarPct: 99,
+    completedJobs: 215,
     skills: [
-      { en: "Next.js & TypeScript", ur: "نیکسٹ جے ایس" },
-      { en: "Python / AI APIs", ur: "پائتھن اور اے آئی" },
-      { en: "Shopify", ur: "شاپ فائی" },
+      { en: "Next.js & React", ur: "نیکسٹ جے ایس" },
+      { en: "Python & AI", ur: "پائتھن" },
+      { en: "Shopify Fix", ur: "شاپ فائی" },
     ],
-    sampleReview: {
-      author: "Daniyal K.",
-      text: {
-        en: "Fixed our live checkout bug in 45 minutes on screen-share. Lifesaver!",
-        ur: "صرف 45 منٹ میں ہماری لائیو ویب سائٹ کا مسئلہ حل کر دیا۔ بہترین کام!",
+    reviews: [
+      {
+        id: "rz1",
+        author: "Daniyal K.",
+        roleTag: { en: "Store Founder", ur: "کاروباری صارف" },
+        stars: 5,
+        dateLabel: { en: "2 days ago", ur: "2 دن پہلے" },
+        comment: {
+          en: "Fixed our live checkout bug in 40 minutes and explained everything clearly!",
+          ur: "صرف 40 منٹ میں ہماری ویب سائٹ کا مسئلہ حل کر دیا۔ بہترین اخلاق اور مہارت!",
+        },
       },
-    },
+      {
+        id: "rz2",
+        author: "Mahnoor A.",
+        roleTag: { en: "University Student", ur: "یونیورسٹی طالبہ" },
+        stars: 5,
+        dateLabel: { en: "1 week ago", ur: "1 ہفتہ پہلے" },
+        comment: {
+          en: "Helped me deploy my final-year web project smoothly. 10/10!",
+          ur: "میرا فائنل ایئر پروجیکٹ بہت شاندار طریقے سے لائیو کروایا۔",
+        },
+      },
+    ],
   },
   {
-    id: "srv-kamran",
-    providerName: "Kamran Bashir",
-    providerNameUr: "کامران بشیر",
-    initials: "KB",
-    avatarBg: "#0c4a6e",
-    avatarText: "#e0f2fe",
-    personaTag: { en: "Verified Plumber · 11 yrs", ur: "تصدیق شدہ پلمبر · 11 سال" },
-    category: "plumber",
+    id: "srv-tariq",
+    providerName: "Ustad Tariq Mahmood",
+    providerNameUr: "استاد طارق محمود",
+    initials: "TM",
+    avatarBg: "#fff2cc",
+    avatarText: "#9a4a00",
+    personaTag: { en: "Master Electrician · 15 yrs", ur: "سینئر استاد · 15 سال تجربہ" },
+    category: "electrician",
     deliveryKind: "onsite",
     urgentReady: true,
     online: true,
     cnicVerified: true,
-    city: "Karachi",
-    cityUr: "کراچی",
-    area: { en: "DHA, Clifton & PECHS", ur: "ڈی ایچ اے، کلفٹن اور پی ای سی ایچ ایس" },
-    etaOrSpeed: { en: "Arrives in ~16 min", ur: "16 منٹ میں آمد" },
-    distanceKm: 2.3,
-    title: {
-      en: "Instant Pipe Leak, Water Motor, Geyser & Sanitary Fitting",
-      ur: "پائپ لیکیج، پانی کی موٹر، گیزر اور باتھ روم فٹنگ",
-    },
-    summary: {
-      en: "Zero-mess leak sealing, tank motor pressure tuning, concealed pipe repair, and modern mixer installation.",
-      ur: "پانی کی لیکیج، موٹر پریشر اور گیزر کی صفائی کے ساتھ فوری مرمت۔",
-    },
-    startingPrice: 950,
-    priceUnit: { en: "visit + quick fix", ur: "وزٹ اور فوری مرمت" },
-    rating: 4.91,
-    reviewsCount: 244,
-    completedJobs: 330,
-    skills: [
-      { en: "Leak Detection", ur: "لیکیج مرمت" },
-      { en: "Water Pump", ur: "پانی کی موٹر" },
-      { en: "Geyser Setup", ur: "گیزر سروس" },
-    ],
-    sampleReview: {
-      author: "Hاجی عبدالرحمٰن",
-      text: {
-        en: "Very fair rate. Fixed our rooftop tank valve without replacing unnecessary parts.",
-        ur: "بہت مناسب ریٹ اور ایمانداری سے ٹینکی کا والو ٹھیک کیا۔",
-      },
-    },
-  },
-  {
-    id: "srv-ayan",
-    providerName: "Ayan Raza",
-    providerNameUr: "عیان رضا",
-    initials: "AR",
-    avatarBg: "#881337",
-    avatarText: "#ffe4e6",
-    personaTag: { en: "Gen-Z Creator · NCA Student", ur: "این سی اے اسٹوڈنٹ · کریئیٹر" },
-    category: "video",
-    deliveryKind: "remote",
-    urgentReady: false,
-    online: true,
-    cnicVerified: true,
     city: "Lahore",
     cityUr: "لاہور",
-    area: { en: "Lahore & Remote", ur: "لاہور اور آن لائن" },
-    etaOrSpeed: { en: "Same-day 12h cut", ur: "12 گھنٹے میں ڈلیوری" },
+    area: { en: "Johar Town, Gulberg & Model Town", ur: "جوہر ٹاؤن، گلبرگ اور ماڈل ٹاؤن" },
+    etaOrSpeed: { en: "Arrives in ~12 mins", ur: "12 منٹ میں آمد" },
+    etaMinutes: 12,
     title: {
-      en: "High-Retention Reels, TikTok, YouTube & Podcast Video Editing",
-      ur: "وائرل ریلز، ٹک ٹاک، یوٹیوب اور پوڈکاسٹ ویڈیو ایڈیٹنگ",
+      en: "Urgent Electrician — Breaker, UPS, Solar Inverter & Home Wiring",
+      ur: "فوری الیکٹریشن — بریکر، یو پی ایس، سولر اور مکمل وائرنگ",
     },
     summary: {
-      en: "Bilingual Urdu/English kinetic captions, sound design, color grading, and scroll-stopping hooks.",
-      ur: "اردو اور انگلش کیپشنز، ساؤنڈ ڈیزائن اور کلر گریڈنگ کے ساتھ جدید ویڈیو ایڈیٹنگ۔",
+      en: "Safe, neat electrical diagnosis for homes and shops. Carries digital tester and genuine replacement breakers.",
+      ur: "گھروں اور دکانوں کے بجلی کے مسائل کا فوری اور محفوظ حل۔ مکمل اوزار ہمراہ۔",
     },
-    startingPrice: 2800,
-    priceUnit: { en: "per edited video", ur: "فی ویڈیو" },
-    rating: 4.95,
-    reviewsCount: 179,
-    completedJobs: 235,
+    startingPrice: 1000,
+    priceUnit: { en: "visit + checkup", ur: "وزٹ اور چیک اپ" },
+    rating: 4.98,
+    reviewsCount: 342,
+    fiveStarPct: 98,
+    completedJobs: 430,
     skills: [
-      { en: "Premiere & After Effects", ur: "پریمیئر پرو" },
-      { en: "Urdu/EN Captions", ur: "اردو/انگلش سب ٹائٹل" },
-      { en: "Color Grade", ur: "کلر گریڈنگ" },
+      { en: "UPS & Solar", ur: "یو پی ایس / سولر" },
+      { en: "DB Breaker Box", ur: "مین بریکر باکس" },
+      { en: "Switchboards", ur: "سوئچ بورڈ مرمت" },
     ],
-    sampleReview: {
-      author: "Maha Clothing",
-      text: {
-        en: "Our Lawn campaign Reel crossed 420k views! Super snappy pacing.",
-        ur: "ہماری برانڈ ریل پر چار لاکھ سے زیادہ ویوز آئے، کمال ایڈیٹنگ!",
+    reviews: [
+      {
+        id: "rt1",
+        author: "Mrs. Farida S.",
+        roleTag: { en: "Senior Homeowner", ur: "سینئر شہری" },
+        stars: 5,
+        dateLabel: { en: "Yesterday", ur: "کل" },
+        comment: {
+          en: "Arrived in 11 minutes when our main phase tripped. Very polite and honest pricing.",
+          ur: "بجلی خراب ہونے پر صرف 11 منٹ میں پہنچ گئے۔ نہایت بااخلاق اور ایماندار کاریگر۔",
+        },
       },
-    },
+      {
+        id: "rt2",
+        author: "Hassan R.",
+        roleTag: { en: "Café Manager", ur: "کیفے منیجر" },
+        stars: 5,
+        dateLabel: { en: "4 days ago", ur: "4 دن پہلے" },
+        comment: {
+          en: "Balanced our 3-phase load cleanly. Zero flickering since then.",
+          ur: "تھری فیز وائرنگ کا مسئلہ مستقل طور پر حل کر دیا۔",
+        },
+      },
+    ],
   },
   {
     id: "srv-shazia",
     providerName: "Shazia Bibi & Team",
     providerNameUr: "شازیہ بی بی اور ٹیم",
     initials: "SB",
-    avatarBg: "#14532d",
-    avatarText: "#dcfce7",
-    personaTag: { en: "Family-Trusted Crew", ur: "فیملی کے لیے قابلِ اعتماد ٹیم" },
+    avatarBg: "#dff8ee",
+    avatarText: "#0b6b46",
+    personaTag: { en: "Family-Trusted Female Crew", ur: "فیملی کے لیے قابلِ اعتماد خواتین ٹیم" },
     category: "cleaning",
     deliveryKind: "onsite",
     urgentReady: true,
@@ -429,42 +360,184 @@ export const initialListings: ServiceProviderListing[] = [
     city: "Islamabad",
     cityUr: "اسلام آباد",
     area: { en: "F-6, F-7, F-10, G-11 & Bahria", ur: "ایف-7، ایف-10، جی-11 اور بحریہ" },
-    etaOrSpeed: { en: "Arrives in ~25 min", ur: "25 منٹ میں آمد" },
-    distanceKm: 3.1,
+    etaOrSpeed: { en: "Arrives in ~22 mins", ur: "22 منٹ میں آمد" },
+    etaMinutes: 22,
     title: {
-      en: "Verified Female Home Cleaning, Kitchen Reset & Elder Care Help",
-      ur: "تصدیق شدہ خواتین عملہ برائے گھر کی صفائی اور بزرگوں کی مدد",
+      en: "Sparkling Home Deep Clean, Kitchen Reset, Sofa Wash & Family Help",
+      ur: "گھر، کچن اور صوفوں کی چمکتی دمکتی صفائی — تصدیق شدہ خواتین اسٹاف",
     },
     summary: {
-      en: "Police & CNIC verified staff for daily/deep home cleaning, post-guest kitchen cleanup, and gentle household support.",
-      ur: "مکمل تصدیق شدہ خواتین اسٹاف برائے گھر، کچن اور صوفہ صفائی۔ فیملیز کے لیے محفوظ۔",
+      en: "CNIC-verified female cleaning staff trusted by families and elderly parents for gentle, spotless housework.",
+      ur: "فیملیز اور بزرگ والدین کے لیے مکمل تصدیق شدہ، نفیس اور محنتی خواتین عملہ۔",
     },
-    startingPrice: 1600,
+    startingPrice: 1500,
     priceUnit: { en: "3-hour session", ur: "3 گھنٹے سیشن" },
     rating: 4.97,
-    reviewsCount: 289,
-    completedJobs: 390,
+    reviewsCount: 295,
+    fiveStarPct: 98,
+    completedJobs: 398,
     skills: [
       { en: "Female Staff", ur: "خواتین اسٹاف" },
-      { en: "Deep Kitchen Clean", ur: "کچن ڈیپ کلین" },
+      { en: "Kitchen & Lounge", ur: "کچن اور لاؤنج" },
       { en: "Sofa Shampoo", ur: "صوفہ واش" },
     ],
-    sampleReview: {
-      author: "Dr. Samina T.",
-      text: {
-        en: "Spotless cleaning and my elderly parents felt completely comfortable with Shazia.",
-        ur: "بہترین صفائی اور میرے والدین ان کے کام سے بے حد مطمئن ہوئے۔",
+    reviews: [
+      {
+        id: "rs1",
+        author: "Dr. Samina T.",
+        roleTag: { en: "Working Mother", ur: "فیملی ممبر" },
+        stars: 5,
+        dateLabel: { en: "3 days ago", ur: "3 دن پہلے" },
+        comment: {
+          en: "Our lounge and kitchen looked brand new, and my elderly mother felt so comfortable!",
+          ur: "گھر شیشے کی طرح صاف کر دیا اور میری والدہ ان کے کام سے بے حد خوش ہوئیں۔",
+        },
       },
+      {
+        id: "rs2",
+        author: "Zainab M.",
+        roleTag: { en: "Apartment Resident", ur: "رہائشی صارف" },
+        stars: 5,
+        dateLabel: { en: "1 week ago", ur: "1 ہفتہ پہلے" },
+        comment: {
+          en: "Punctual, cheerful, and super thorough with every corner.",
+          ur: "وقت کی پابند اور ہر کونے کی بہترین صفائی۔",
+        },
+      },
+    ],
+  },
+  {
+    id: "srv-ayan",
+    providerName: "Ayan Raza",
+    providerNameUr: "عیان رضا",
+    initials: "AR",
+    avatarBg: "#fde8f3",
+    avatarText: "#9d174d",
+    personaTag: { en: "Gen-Z Video Creator · NCA", ur: "این سی اے اسٹوڈنٹ · ویڈیو ایڈیٹر" },
+    category: "video",
+    deliveryKind: "remote",
+    urgentReady: false,
+    online: true,
+    cnicVerified: true,
+    city: "Lahore",
+    cityUr: "لاہور",
+    area: { en: "Lahore & Online Nationwide", ur: "لاہور اور پورے پاکستان میں آن لائن" },
+    etaOrSpeed: { en: "Same-day 12h cut", ur: "12 گھنٹے میں ڈلیوری" },
+    etaMinutes: 30,
+    title: {
+      en: "Scroll-Stopping Reels, TikTok, YouTube Vlog & Podcast Editing",
+      ur: "وائرل انسٹاگرام ریلز، ٹک ٹاک اور یوٹیوب ویڈیو ایڈیٹنگ",
     },
+    summary: {
+      en: "Crisp Urdu & English animated captions, punchy sound effects, color grading, and viral pacing.",
+      ur: "اردو اور انگلش اینیمیٹڈ کیپشنز، ساؤنڈ ڈیزائن اور کلر گریڈنگ کے ساتھ شاندار ایڈیٹنگ۔",
+    },
+    startingPrice: 2800,
+    priceUnit: { en: "per video", ur: "فی ویڈیو" },
+    rating: 4.96,
+    reviewsCount: 192,
+    fiveStarPct: 97,
+    completedJobs: 248,
+    skills: [
+      { en: "Premiere & AE", ur: "پریمیئر پرو" },
+      { en: "Urdu/EN Subtitles", ur: "اردو/انگلش کیپشنز" },
+      { en: "Color Grading", ur: "کلر گریڈنگ" },
+    ],
+    reviews: [
+      {
+        id: "ra1",
+        author: "Maha Studio",
+        roleTag: { en: "Clothing Brand", ur: "کپڑوں کا برانڈ" },
+        stars: 5,
+        dateLabel: { en: "2 days ago", ur: "2 دن پہلے" },
+        comment: {
+          en: "Our Reel hit 420K organic views! Ayan nailed the beat cuts and Urdu captions.",
+          ur: "ہماری ریل نے چار لاکھ ویوز حاصل کیے! کمال کی ایڈیٹنگ اور اردو کیپشنز۔",
+        },
+      },
+      {
+        id: "ra2",
+        author: "Saad Vlogs",
+        roleTag: { en: "YouTuber", ur: "یوٹیوبر" },
+        stars: 5,
+        dateLabel: { en: "5 days ago", ur: "5 دن پہلے" },
+        comment: {
+          en: "Delivered ahead of schedule with zero revisions needed.",
+          ur: "وقت سے پہلے اور بالکل پرفیکٹ ویڈیو تیار کر کے دی۔",
+        },
+      },
+    ],
+  },
+  {
+    id: "srv-kamran",
+    providerName: "Kamran Bashir",
+    providerNameUr: "کامران بشیر",
+    initials: "KB",
+    avatarBg: "#e3f2ff",
+    avatarText: "#035388",
+    personaTag: { en: "Senior Plumber · 11 yrs", ur: "ماہر پلمبر · 11 سال تجربہ" },
+    category: "plumber",
+    deliveryKind: "onsite",
+    urgentReady: true,
+    online: true,
+    cnicVerified: true,
+    city: "Karachi",
+    cityUr: "کراچی",
+    area: { en: "DHA, Clifton, PECHS & Gulshan", ur: "ڈی ایچ اے، کلفٹن، پی ای سی ایچ ایس اور گلشن" },
+    etaOrSpeed: { en: "Arrives in ~15 mins", ur: "15 منٹ میں آمد" },
+    etaMinutes: 15,
+    title: {
+      en: "Urgent Pipe Leak, Water Motor, Geyser & Bathroom Mixer Repair",
+      ur: "پائپ لیکیج، پانی کی موٹر، گیزر اور باتھ روم فٹنگ کی فوری مرمت",
+    },
+    summary: {
+      en: "Clean leak sealing without breaking tiles unnecessarily, water pump pressure fix, and sanitary installation.",
+      ur: "بغیر توڑ پھوڑ کے پائپ لیکیج کا حل، پانی کی موٹر اور گیزر کی تسلی بخش مرمت۔",
+    },
+    startingPrice: 950,
+    priceUnit: { en: "visit + quick fix", ur: "وزٹ اور مرمت" },
+    rating: 4.94,
+    reviewsCount: 256,
+    fiveStarPct: 95,
+    completedJobs: 340,
+    skills: [
+      { en: "Pipe & Tap Leak", ur: "پائپ اور نل لیکیج" },
+      { en: "Water Motor", ur: "پانی کی موٹر" },
+      { en: "Geyser Service", ur: "گیزر مرمت" },
+    ],
+    reviews: [
+      {
+        id: "rk1",
+        author: "Haji Abdul Rehman",
+        roleTag: { en: "Senior Citizen", ur: "سینئر شہری" },
+        stars: 5,
+        dateLabel: { en: "3 days ago", ur: "3 دن پہلے" },
+        comment: {
+          en: "Honest craftsman. Repaired our rooftop tank valve quickly without wasting parts.",
+          ur: "بہت ایماندار کاریگر، مناسب خرچے میں ٹینکی کا والو بالکل ٹھیک کر دیا۔",
+        },
+      },
+      {
+        id: "rk2",
+        author: "Nadia F.",
+        roleTag: { en: "Homeowner", ur: "گھریلو صارف" },
+        stars: 5,
+        dateLabel: { en: "1 week ago", ur: "1 ہفتہ پہلے" },
+        comment: {
+          en: "Fixed a burst kitchen sink pipe in 20 minutes and left the floor clean.",
+          ur: "صرف 20 منٹ میں کچن کے سنک کی لیکیج ختم کر دی۔",
+        },
+      },
+    ],
   },
   {
     id: "srv-naveed",
     providerName: "Naveed Iqbal",
     providerNameUr: "نوید اقبال",
     initials: "NI",
-    avatarBg: "#134e4a",
-    avatarText: "#ccfbf1",
-    personaTag: { en: "Inverter AC Specialist", ur: "انورٹر اے سی ماہر" },
+    avatarBg: "#d7f5f2",
+    avatarText: "#0f625c",
+    personaTag: { en: "Inverter AC Specialist", ur: "انورٹر اے سی اسپیشلسٹ" },
     category: "ac",
     deliveryKind: "onsite",
     urgentReady: true,
@@ -472,43 +545,50 @@ export const initialListings: ServiceProviderListing[] = [
     cnicVerified: true,
     city: "Lahore",
     cityUr: "لاہور",
-    area: { en: "DHA Phase 1–8 & Cantt", ur: "ڈی ایچ اے فیز 1 تا 8 اور کینٹ" },
-    etaOrSpeed: { en: "Arrives in ~20 min", ur: "20 منٹ میں آمد" },
-    distanceKm: 2.8,
+    area: { en: "DHA Phase 1–8, Cantt & Bahria", ur: "ڈی ایچ اے، کینٹ اور بحریہ ٹاؤن" },
+    etaOrSpeed: { en: "Arrives in ~20 mins", ur: "20 منٹ میں آمد" },
+    etaMinutes: 20,
     title: {
-      en: "DC Inverter AC Jet Service, Gas Refill, PCB & Fridge Repair",
-      ur: "انورٹر اے سی جیٹ سروس، گیس ری فل اور فریج مرمت",
+      en: "Inverter AC Jet Bag Wash, Gas Refill, PCB & Refrigerator Repair",
+      ur: "انورٹر اے سی جیٹ واش، گیس ری فلنگ اور فریج مرمت",
     },
     summary: {
-      en: "Jacket pressure wash with zero wall stains, R410a/R32 gas charging, cooling coil repair, and 15-day warranty.",
-      ur: "دیوار خراب کیے بغیر جیٹ واش، اوریجنل گیس ری فلنگ اور 15 دن کی گارنٹی۔",
+      en: "Zero-mess waterproof jacket wash, genuine R410A/R32 gas charging, and 15-day cooling warranty.",
+      ur: "دیوار خراب کیے بغیر جیٹ سروس، اصلی گیس ری فلنگ اور 15 دن کی کولنگ وارنٹی۔",
     },
     startingPrice: 1800,
     priceUnit: { en: "per AC unit", ur: "فی اے سی یونٹ" },
-    rating: 4.93,
-    reviewsCount: 205,
-    completedJobs: 298,
+    rating: 4.95,
+    reviewsCount: 214,
+    fiveStarPct: 96,
+    completedJobs: 310,
     skills: [
       { en: "Jet Bag Wash", ur: "جیٹ واش" },
       { en: "R410A Gas", ur: "گیس ری فل" },
       { en: "15-Day Warranty", ur: "15 دن وارنٹی" },
     ],
-    sampleReview: {
-      author: "Usman Ghani",
-      text: {
-        en: "Cooling feels brand new and they cleaned every drop before leaving.",
-        ur: "اے سی بالکل نئے جیسی کولنگ کر رہا ہے اور صفائی کا خاص خیال رکھا۔",
+    reviews: [
+      {
+        id: "rn1",
+        author: "Usman Ghani",
+        roleTag: { en: "Homeowner", ur: "گھریلو صارف" },
+        stars: 5,
+        dateLabel: { en: "2 days ago", ur: "2 دن پہلے" },
+        comment: {
+          en: "Ice-cold cooling again and not a single drop spilled on our bedroom wall!",
+          ur: "اے سی بالکل نئے جیسی کولنگ کر رہا ہے اور کمرے کی دیوار بھی بالکل صاف رہی۔",
+        },
       },
-    },
+    ],
   },
   {
     id: "srv-hira",
     providerName: "Hira Mansoor",
     providerNameUr: "حرا منصور",
     initials: "HM",
-    avatarBg: "#7c2d12",
-    avatarText: "#ffedd5",
-    personaTag: { en: "Brand & UI Designer", ur: "برانڈ اور یو آئی ڈیزائنر" },
+    avatarBg: "#ffede8",
+    avatarText: "#b93815",
+    personaTag: { en: "Brand & Figma Designer", ur: "برانڈ اور گرافک ڈیزائنر" },
     category: "design",
     deliveryKind: "remote",
     urgentReady: false,
@@ -516,42 +596,50 @@ export const initialListings: ServiceProviderListing[] = [
     cnicVerified: true,
     city: "Karachi",
     cityUr: "کراچی",
-    area: { en: "Karachi & Remote", ur: "کراچی اور آن لائن" },
-    etaOrSpeed: { en: "First draft in 6h", ur: "6 گھنٹے میں پہلا ڈرافٹ" },
+    area: { en: "Karachi & Online", ur: "کراچی اور آن لائن" },
+    etaOrSpeed: { en: "First draft in 6 hrs", ur: "6 گھنٹے میں ڈرافٹ" },
+    etaMinutes: 45,
     title: {
-      en: "Brand Identity, Packaging, Urdu/English Social Kits & Figma UI",
-      ur: "لوگو ڈیزائن، پیکجنگ، اردو/انگلش پوسٹرز اور فگما یو آئی",
+      en: "Cute Brand Logos, Packaging, Social Media Kits & App UI Design",
+      ur: "دیدہ زیب لوگو ڈیزائن، پیکجنگ، سوشل میڈیا پوسٹرز اور ایپ یو آئی",
     },
     summary: {
-      en: "Tasteful, non-generic brand visuals for restaurants, D2C startups, student societies, and creators.",
-      ur: "ریسٹورنٹس، اسٹارٹ اپس اور برانڈز کے لیے منفرد اور دیدہ زیب ڈیزائننگ۔",
+      en: "Warm, memorable visual identity for cafés, boutiques, student clubs, and mobile apps.",
+      ur: "کیفے، بوتیک، اسٹارٹ اپس اور طلبہ کے لیے خوبصورت اور منفرد ڈیزائننگ۔",
     },
     startingPrice: 2500,
     priceUnit: { en: "per design pack", ur: "فی ڈیزائن پیکج" },
-    rating: 4.94,
-    reviewsCount: 132,
-    completedJobs: 171,
+    rating: 4.95,
+    reviewsCount: 141,
+    fiveStarPct: 97,
+    completedJobs: 176,
     skills: [
-      { en: "Figma & Illustrator", ur: "فگما اور السٹریٹر" },
-      { en: "Urdu Calligraphy", ur: "اردو ٹائپوگرافی" },
-      { en: "Packaging", ur: "پیکجنگ ڈیزائن" },
+      { en: "Logo & Packaging", ur: "لوگو اور پیکجنگ" },
+      { en: "Urdu Typography", ur: "اردو خطاطی" },
+      { en: "Figma UI", ur: "فگما یو آئی" },
     ],
-    sampleReview: {
-      author: "Chai Khana PK",
-      text: {
-        en: "Designed our entire takeaway cup & menu system in 24 hours. Gorgeous work.",
-        ur: "صرف ایک دن میں ہمارا مینو اور پیکجنگ ڈیزائن تیار کیا۔ لاجواب!",
+    reviews: [
+      {
+        id: "rh1",
+        author: "Chai Khana PK",
+        roleTag: { en: "Café Owner", ur: "کیفے اونر" },
+        stars: 5,
+        dateLabel: { en: "4 days ago", ur: "4 دن پہلے" },
+        comment: {
+          en: "Designed our takeaway cups and menu in 24 hours — customers keep complimenting it!",
+          ur: "ہمارا مینو اور کپ ڈیزائن اتنا پیارا بنایا کہ ہر گاہک تعریف کرتا ہے!",
+        },
       },
-    },
+    ],
   },
   {
     id: "srv-bilal",
     providerName: "Prof. Bilal Haider",
     providerNameUr: "پروفیسر بلال حیدر",
     initials: "BH",
-    avatarBg: "#1e3a8a",
-    avatarText: "#dbeafe",
-    personaTag: { en: "LUMS Scholar · STEM Tutor", ur: "لمز اسکالر · تجربہ کار ٹیوٹر" },
+    avatarBg: "#e6eeff",
+    avatarText: "#1d4ed8",
+    personaTag: { en: "LUMS Scholar · 1-on-1 Tutor", ur: "لمز اسکالر · تجربہ کار ٹیوٹر" },
     category: "tutor",
     deliveryKind: "hybrid",
     urgentReady: false,
@@ -560,121 +648,40 @@ export const initialListings: ServiceProviderListing[] = [
     city: "Rawalpindi",
     cityUr: "راولپنڈی",
     area: { en: "Bahria, Saddar & Zoom Online", ur: "بحریہ، صدر اور آن لائن زوم" },
-    etaOrSpeed: { en: "Trial slot today", ur: "آج ٹرائل کلاس دستیاب" },
+    etaOrSpeed: { en: "Slot open today", ur: "آج کلاس دستیاب" },
+    etaMinutes: 25,
     title: {
-      en: "1-on-1 O/A Level Maths, Physics, CS & Exam Crash Prep",
-      ur: "او/اے لیول میتھس، فزکس، کمپیوٹر اور امتحانی تیاری",
+      en: "Friendly O/A Level Maths, Physics, Coding & Spoken English Tutor",
+      ur: "او/اے لیول میتھس، فزکس، کوڈنگ اور انگلش بول چال کے ماہر ٹیوٹر",
     },
     summary: {
-      en: "Patient bilingual explanations for school & university students, plus adult basic computer/phone literacy.",
+      en: "Patient step-by-step teaching for school/college students plus easy smartphone/computer lessons for seniors.",
       ur: "طلبہ کے لیے آسان فہم تدریس، اور بزرگوں کے لیے موبائل/کمپیوٹر سیکھنے کی سہولت۔",
     },
     startingPrice: 1800,
-    priceUnit: { en: "per 90-min session", ur: "فی 90 منٹ کلاس" },
+    priceUnit: { en: "per session", ur: "فی کلاس" },
     rating: 4.99,
-    reviewsCount: 164,
-    completedJobs: 240,
+    reviewsCount: 172,
+    fiveStarPct: 100,
+    completedJobs: 254,
     skills: [
-      { en: "O/A Levels & Matric", ur: "او/اے لیول اور میٹرک" },
-      { en: "Coding Basics", ur: "کوڈنگ کی بنیاد" },
-      { en: "Home or Zoom", ur: "گھر یا آن لائن" },
+      { en: "Maths & Physics", ur: "میتھس اور فزکس" },
+      { en: "Coding Basics", ur: "کوڈنگ" },
+      { en: "Home or Online", ur: "گھر یا آن لائن" },
     ],
-    sampleReview: {
-      author: "Amna's Mother",
-      text: {
-        en: "My daughter jumped from a C to an A in Physics within 6 weeks!",
-        ur: "میری بیٹی نے صرف 6 ہفتوں میں فزکس میں شاندار گریڈ حاصل کیا۔",
+    reviews: [
+      {
+        id: "rb1",
+        author: "Amna's Mother",
+        roleTag: { en: "Parent", ur: "والدہ" },
+        stars: 5,
+        dateLabel: { en: "1 week ago", ur: "1 ہفتہ پہلے" },
+        comment: {
+          en: "My daughter jumped from a C to an A in Physics within 6 weeks. Very patient teacher!",
+          ur: "صرف 6 ہفتوں میں میری بیٹی کا فزکس گریڈ شاندار ہو گیا۔ بہترین استاد!",
+        },
       },
-    },
-  },
-];
-
-export const initialOpenRequests: OpenCustomerRequest[] = [
-  {
-    id: "req-101",
-    customerName: "Salman Qureshi",
-    customerInitials: "SQ",
-    customerBadge: { en: "Homeowner · Verified", ur: "تصدیق شدہ صارف" },
-    category: "electrician",
-    urgent: true,
-    title: {
-      en: "AC breaker sparking + change 2 wall sockets",
-      ur: "اے سی کا بریکر اسپارک کر رہا ہے + 2 ساکٹ تبدیل کرنے ہیں",
-    },
-    detail: {
-      en: "Ground floor lounge, spare 32A Schneider breaker needed. Immediate visit preferred.",
-      ur: "گراؤنڈ فلور لاؤنج میں فوری چیک اپ، نیا 32 ایمپیئر بریکر بھی لگانا ہے۔",
-    },
-    location: { en: "Block H-3, Johar Town, Lahore", ur: "بلاک H-3، جوہر ٹاؤن، لاہور" },
-    city: "Lahore",
-    budgetPkr: 1400,
-    postedAgo: { en: "Just now · 2m ago", ur: "ابھی · 2 منٹ پہلے" },
-    distanceKm: 1.8,
-    paymentMethod: "Raast",
-  },
-  {
-    id: "req-102",
-    customerName: "hamza.builds (Student)",
-    customerInitials: "HB",
-    customerBadge: { en: "GIKI Student", ur: "یونیورسٹی طالب علم" },
-    category: "video",
-    urgent: true,
-    title: {
-      en: "Edit a 60-sec startup demo Reel tonight with Urdu subtitles",
-      ur: "آج رات 60 سیکنڈ کی اسٹارٹ اپ ڈیمو ریل اردو سب ٹائٹلز کے ساتھ",
-    },
-    detail: {
-      en: "Raw clips (4 files) ready on Drive. Need clean zoom cuts & upbeat background track.",
-      ur: "خام کلپس تیار ہیں، صاف کٹس اور بہترین اردو کیپشنز درکار ہیں۔",
-    },
-    location: { en: "Remote · Instant transfer", ur: "آن لائن · فوری ادائیگی" },
-    city: "Remote",
-    budgetPkr: 3200,
-    postedAgo: { en: "5m ago", ur: "5 منٹ پہلے" },
-    paymentMethod: "JazzCash",
-  },
-  {
-    id: "req-103",
-    customerName: "Uncle Rasheed Ahmed",
-    customerInitials: "RA",
-    customerBadge: { en: "Senior Citizen · Easy View", ur: "سینئر شہری" },
-    category: "plumber",
-    urgent: true,
-    title: {
-      en: "Kitchen sink drain blocked & mixer tap dripping",
-      ur: "کچن کے سنک کی نالی بند ہے اور نل سے پانی ٹپک رہا ہے",
-    },
-    detail: {
-      en: "Please call at gate bell on arrival. Cash ready on completion.",
-      ur: "پہنچ کر گیٹ کی گھنٹی بجائیں۔ کام مکمل ہوتے ہی نقد ادائیگی۔",
-    },
-    location: { en: "Sector F-10/3, Islamabad", ur: "سیکٹر ایف-10/3، اسلام آباد" },
-    city: "Islamabad",
-    budgetPkr: 1300,
-    postedAgo: { en: "8m ago", ur: "8 منٹ پہلے" },
-    distanceKm: 2.4,
-    paymentMethod: "Cash",
-  },
-  {
-    id: "req-104",
-    customerName: "Komal Boutique",
-    customerInitials: "KB",
-    customerBadge: { en: "Small Business", ur: "چھوٹا کاروبار" },
-    category: "programmer",
-    urgent: false,
-    title: {
-      en: "Connect WhatsApp Order Button + Raast QR on Shopify store",
-      ur: "شاپ فائی اسٹور پر واٹس ایپ آرڈر بٹن اور راست کیو آر لگائیں",
-    },
-    detail: {
-      en: "Theme is Dawn. Need mobile sticky button & Urdu COD confirmation text.",
-      ur: "موبائل پر خوبصورت واٹس ایپ بٹن اور اردو آرڈر میسج سیٹ اپ۔",
-    },
-    location: { en: "Karachi / Remote", ur: "کراچی / آن لائن" },
-    city: "Remote",
-    budgetPkr: 5000,
-    postedAgo: { en: "14m ago", ur: "14 منٹ پہلے" },
-    paymentMethod: "EasyPaisa",
+    ],
   },
 ];
 

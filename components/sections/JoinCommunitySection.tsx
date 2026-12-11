@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BriefcaseBusiness, Languages, Search } from "lucide-react";
+import { ArrowRight, Languages, PlusCircle, Search } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useI18n } from "@/lib/i18n";
@@ -12,60 +12,56 @@ export function JoinCommunitySection() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-      <Reveal className="relative overflow-hidden rounded-[2.25rem] bg-teal px-6 py-12 text-white shadow-[var(--shadow-lg)] sm:px-12 sm:py-16">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-volt/15 blur-2xl"
-        />
+      <Reveal className="card-cute relative overflow-hidden rounded-[2.4rem] bg-gradient-to-br from-[#fff5eb] via-[#fffdf6] to-[#eafaf1] px-6 py-12 sm:px-12 sm:py-16">
         <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-1 text-xs font-bold text-volt">
+            <span className="inline-flex items-center gap-2 rounded-full bg-butter px-3.5 py-1 text-xs font-extrabold text-[#7c4200]">
               <Languages className="size-3.5" />
               {t(
-                "Available across Pakistan in English & اردو",
-                "پورے پاکستان میں انگلش اور اردو میں دستیاب",
+                "Made with love for everyone · English + اردو",
+                "ہر ایک کے لیے محبت سے تیار کردہ · انگلش + اردو",
               )}
             </span>
-            <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
               {t(
-                "Ready to get a task done — or earn from what you do best?",
-                "اپنا کام کروانے کے لیے تیار ہیں — یا اپنے ہنر سے کمانا چاہتے ہیں؟",
+                "Find a 5-star pro in seconds — or add your own service today!",
+                "چند سیکنڈ میں 5 اسٹار ماہر تلاش کریں — یا آج ہی اپنی سروس شامل کریں!",
               )}
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
               {t(
-                "Switch between Service Taker and Service Provider anytime from your workspace. Transparent pricing, verified CNIC profiles, and direct payments.",
-                "اپنے ورک اسپیس سے کسی بھی وقت کسٹمر اور فراہم کنندہ موڈ کے درمیان سوئچ کریں۔ شفاف ریٹس اور فوری ادائیگی۔",
+                "One friendly account gives you both superpowers: search & hire based on genuine reviews, or directly post your skill and start earning.",
+                "ایک ہی آسان اکاؤنٹ میں دونوں سہولیات: اصلی ریویوز دیکھ کر بہترین ماہر چنیں، یا اپنی سروس پوسٹ کر کے کمائیں۔",
               )}
             </p>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col">
             <MagneticButton
-              href="/#instant-request"
-              variant="volt"
+              href="/#marketplace"
+              variant="primary"
               className="w-full"
               onClick={() => setRoleMode("taker")}
             >
               <Search className="size-4" />
-              {t("Post a Need Now", "فوری ضرورت پوسٹ کریں")}
+              {t("Search Top-Rated Services", "بہترین خدمات تلاش کریں")}
               <ArrowRight className="size-4" />
             </MagneticButton>
 
             <MagneticButton
-              href="/dashboard"
-              variant="ghost"
-              className="w-full border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+              href="/#marketplace"
+              variant="coral"
+              className="w-full"
               onClick={() => setRoleMode("provider")}
             >
-              <BriefcaseBusiness className="size-4" />
-              {t("Open My Dual Workspace", "میرا ڈیش بورڈ کھولیں")}
+              <PlusCircle className="size-4" />
+              {t("Post a Service You Offer", "اپنی سروس پوسٹ کریں")}
             </MagneticButton>
 
             <button
               type="button"
               onClick={() => setLang(lang === "en" ? "ur" : "en")}
-              className="text-center text-xs font-bold text-volt underline-offset-4 hover:underline cursor-pointer"
+              className="text-center text-xs font-extrabold text-teal underline-offset-4 hover:underline cursor-pointer"
             >
               {lang === "en"
                 ? "اردو زبان میں تبدیل کریں"

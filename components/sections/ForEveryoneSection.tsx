@@ -2,15 +2,14 @@
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowLeftRight,
   BadgeCheck,
+  CheckCircle2,
   GraduationCap,
   HeartHandshake,
-  KeyRound,
-  Languages,
-  ShieldCheck,
+  PlusCircle,
+  Search,
+  Star,
   Store,
-  Wallet,
   Wrench,
 } from "lucide-react";
 import { useState } from "react";
@@ -21,6 +20,9 @@ import { useMarketplace } from "@/lib/marketplace-store";
 
 type PersonaStory = {
   id: string;
+  emoji: string;
+  tint: string;
+  accent: string;
   tabLabel: BiText;
   icon: typeof GraduationCap;
   headline: BiText;
@@ -33,91 +35,103 @@ type PersonaStory = {
 const personas: PersonaStory[] = [
   {
     id: "students",
+    emoji: "🎓",
+    tint: "#efeafe",
+    accent: "#4c1d95",
     tabLabel: { en: "Students & Gen-Z", ur: "طلبہ اور نوجوان" },
     icon: GraduationCap,
     headline: {
-      en: "Turn night-owl coding or video editing into tuition money — hire help when deadlines hit.",
-      ur: "رات کو ویڈیو ایڈیٹنگ یا کوڈنگ سے اپنی فیس کمائیں — اور ضرورت پڑنے پر ماہر کی مدد لیں۔",
+      en: "Post your video editing, coding, or tutoring skill today — hire top-rated help whenever deadlines hit!",
+      ur: "اپنی ویڈیو ایڈیٹنگ، کوڈنگ یا ٹیوشن کی سروس پوسٹ کریں — اور ضرورت پڑنے پر بہترین ریٹنگ والے ماہر بک کریں!",
     },
     story: {
-      en: "No waiting months for international freelance rankings. Sell Reels editing, React fixes, graphic design, or exam tutoring locally & remotely with same-day Raast/JazzCash payouts.",
-      ur: "ریلز ایڈیٹنگ، گرافک ڈیزائن، کوڈنگ یا ٹیوشن کی خدمات دیں اور اسی دن راست یا جاز کیش میں کمائی حاصل کریں۔",
+      en: "Your service card goes live in the directory right away. As you collect 5★ reviews, more people pick you — and you can withdraw straight to JazzCash or Raast.",
+      ur: "آپ کی سروس فوراً فہرست میں شامل ہو جاتی ہے۔ 5 اسٹار ریویوز کے ساتھ مزید گاہک آپ کو منتخب کرتے ہیں۔",
     },
     asTaker: {
-      en: "Hires laptop repair tech, room cleaner, or calculus crash-prep tutor.",
-      ur: "لیپ ٹاپ مرمت، کمرے کی صفائی یا امتحانی تیاری کے لیے ٹیوٹر بک کرتے ہیں۔",
+      en: "Searches & picks the highest-rated laptop fixer, room cleaner, or exam tutor.",
+      ur: "بہترین ریویوز دیکھ کر لیپ ٹاپ مرمت، صفائی یا ٹیوٹر کا انتخاب کرتے ہیں۔",
     },
     asProvider: {
-      en: "Earns PKR 25k–80k/mo editing Reels, building websites, or designing posters.",
-      ur: "ویڈیو ایڈیٹنگ، ویب ڈیولپمنٹ اور ڈیزائننگ سے ماہانہ بہترین آمدن کماتے ہیں۔",
+      en: "Directly posts Reels editing, React/Python coding, or poster design services.",
+      ur: "براہِ راست اپنی ویڈیو ایڈیٹنگ، کوڈنگ یا ڈیزائننگ سروس پوسٹ کر کے کماتے ہیں۔",
     },
-    highlightBadge: { en: "Instant Raast & JazzCash", ur: "فوری جاز کیش اور راست" },
+    highlightBadge: { en: "Post Skill in 30 Seconds", ur: "30 سیکنڈ میں سروس پوسٹ کریں" },
   },
   {
     id: "elders",
+    emoji: "💛",
+    tint: "#fff2cc",
+    accent: "#8a4b00",
     tabLabel: { en: "Seniors & Families", ur: "بزرگ اور فیملیز" },
     icon: HeartHandshake,
     headline: {
-      en: "Big clear text, Urdu support, and CNIC-verified helpers you can welcome home with peace of mind.",
-      ur: "بڑے واضح حروف، اردو زبان، اور شناختی کارڈ سے تصدیق شدہ قابلِ اعتماد کاریگر۔",
+      en: "Large clear text, friendly Urdu, and real family reviews so you always pick someone trustworthy.",
+      ur: "واضح بڑے حروف، آسان اردو اور فیملیز کے اصلی ریویوز — تاکہ آپ ہمیشہ قابلِ اعتماد فرد چنیں۔",
     },
     story: {
-      en: "No complicated menus or hidden call-center charges. Tap A+ Easy View, switch to اردو, pick Electrician, Plumber, or Female Cleaning Crew, and verify arrival with a simple 4-digit Safety PIN.",
-      ur: "کسی پیچیدہ فارم کے بغیر، اردو اور بڑے حروف والے موڈ میں الیکٹریشن، پلمبر یا خواتین صفائی اسٹاف کو مناسب ریٹ پر بلائیں۔",
+      en: "Just search 'Electrician', 'Plumber', or 'Cleaner', read genuine 5★ reviews from other families, and tap Continue. Every pro is CNIC-verified.",
+      ur: "صرف الیکٹریشن، پلمبر یا صفائی تلاش کریں، دیگر فیملیز کے اصلی ریویوز پڑھیں اور آگے بڑھیں۔",
     },
     asTaker: {
-      en: "Books urgent plumber, AC technician, or verified female house-cleaning team.",
-      ur: "فوری پلمبر، اے سی کاریگر یا تصدیق شدہ خواتین صفائی ٹیم گھر بلاتے ہیں۔",
+      en: "Finds top-reviewed electricians, plumbers & verified female home-cleaning crews.",
+      ur: "سب سے بہترین ریویوز والے الیکٹریشن، پلمبر اور خواتین صفائی اسٹاف بک کرتے ہیں۔",
     },
     asProvider: {
-      en: "Retired teachers & elders mentor neighbourhood kids in spoken English, Urdu, or Maths.",
-      ur: "ریٹائرڈ اساتذہ اور بزرگ بچوں کو آن لائن یا گھر پر تعلیم دے کر باعزت روزگار کماتے ہیں۔",
+      en: "Retired teachers & mentors post spoken English, Urdu, or academic lessons.",
+      ur: "ریٹائرڈ اساتذہ بچوں کی تعلیم کے لیے اپنی ٹیوشن سروس پوسٹ کرتے ہیں۔",
     },
-    highlightBadge: { en: "A+ Easy View + 4-Digit Safety PIN", ur: "بڑا خط + حفاظتی پن کوڈ" },
+    highlightBadge: { en: "A+ Easy View + Verified Reviews", ur: "بڑا خط + اصلی ریویوز" },
   },
   {
     id: "ustads",
+    emoji: "🔧",
+    tint: "#dff8ee",
+    accent: "#0b6b46",
     tabLabel: { en: "Skilled Ustads & Pros", ur: "ہنرمند استاد اور کاریگر" },
     icon: Wrench,
     headline: {
-      en: "No English resume needed. Switch to اردو, see nearby jobs with clear PKR rates, and counter in one tap.",
-      ur: "انگریزی سی وی کی ضرورت نہیں — اردو میں قریبی کام دیکھیں اور ایک کلک میں اپنا ریٹ دیں۔",
+      en: "Directly post your craft in اردو or English — let your 5-star reviews win customers for you!",
+      ur: "اردو یا انگلش میں سیدھا اپنا ہنر پوسٹ کریں — آپ کے 5 اسٹار ریویوز خود گاہک لائیں گے!",
     },
     story: {
-      en: "Stop giving 35% cuts to middleman contractors. Electricians, plumbers, AC mechanics, carpenters, and cleaners keep their hard-earned money and build a permanent 5-star reputation.",
-      ur: "ٹھیکیداروں کو بھاری کمیشن دینے کے بجائے براہِ راست گاہک سے مناسب ریٹ طے کریں اور اپنی 5 اسٹار پہچان بنائیں۔",
+      en: "Electricians, plumbers, AC technicians, and cleaners list their service directly with zero middleman cuts and build a lasting reputation.",
+      ur: "الیکٹریشن، پلمبر اور اے سی کاریگر بغیر کسی ٹھیکیدار کمیشن کے اپنی سروس خود فہرست میں لگاتے ہیں۔",
     },
     asTaker: {
-      en: "Hires a graphic designer for shop signboard or tutor for their children.",
-      ur: "اپنی دکان کے بورڈ ڈیزائن یا بچوں کی پڑھائی کے لیے ٹیوٹر حاصل کرتے ہیں۔",
+      en: "Searches for a top-rated graphic designer for shop banners or a home tutor.",
+      ur: "اپنی دکان کے ڈیزائن یا بچوں کے ٹیوٹر کے لیے بہترین ماہر تلاش کرتے ہیں۔",
     },
     asProvider: {
-      en: "Accepts 3–6 nearby urgent calls daily with zero phone-tag and direct Cash/Raast pay.",
-      ur: "روزانہ قریبی علاقوں سے 3 تا 6 فوری آرڈرز قبول کر کے نقد یا راست ادائیگی لیتے ہیں۔",
+      en: "Posts electrical, plumbing, or AC repair service and gets booked directly.",
+      ur: "اپنی بجلی، پلمبنگ یا اے سی سروس پوسٹ کر کے براہِ راست بکنگز حاصل کرتے ہیں۔",
     },
-    highlightBadge: { en: "100% Urdu Interface + Cash/Raast", ur: "مکمل اردو + نقد یا راست" },
+    highlightBadge: { en: "Direct Listing · Zero Middleman", ur: "براہِ راست سروس · بغیر کمیشن ایجنٹ" },
   },
   {
     id: "shops",
+    emoji: "🏪",
+    tint: "#ffede8",
+    accent: "#b93815",
     tabLabel: { en: "Shops & Small Businesses", ur: "دکاندار اور کاروبار" },
     icon: Store,
     headline: {
-      en: "Fix your shop's tripped AC at noon — hire a Shopify fixer and Reel editor by evening.",
-      ur: "دوپہر کو دکان کا اے سی ٹھیک کروائیں — شام کو آن لائن اسٹور اور ریل ایڈیٹر بک کریں۔",
+      en: "Search, compare verified ratings, and book both urgent shop maintenance and digital pros.",
+      ur: "دکان کی فوری مرمت ہو یا آن لائن کام — ریٹنگز کا موازنہ کریں اور بہترین ماہر بک کریں۔",
     },
     story: {
-      en: "One workspace for both physical maintenance and digital growth. Compare real ratings, negotiate fair budgets in real time, and re-hire your favorite pros in seconds.",
-      ur: "دکان کی مرمت سے لے کر سوشل میڈیا اور ویب سائٹ تک، ہر کام کے لیے تصدیق شدہ ماہرین ایک ہی جگہ۔",
+      en: "From fixing a shop inverter AC in 20 minutes to hiring a 4.99★ Shopify programmer or Reels editor — everything works through one clean flow.",
+      ur: "اے سی مرمت سے لے کر ویب سائٹ اور سوشل میڈیا ویڈیوز تک، ہر سروس ایک ہی آسان طریقے سے۔",
     },
     asTaker: {
-      en: "Hires emergency electricians, deep cleaners, Shopify developers & brand designers.",
-      ur: "ایمرجنسی الیکٹریشن، صفائی عملہ، ویب ڈیولپر اور ڈیزائنر فوری ہائر کرتے ہیں۔",
+      en: "Picks top-rated AC technicians, electricians, developers & brand designers.",
+      ur: "اعلیٰ ریٹنگ والے اے سی کاریگر، ویب ڈیولپر اور ڈیزائنر منتخب کرتے ہیں۔",
     },
     asProvider: {
-      en: "Local studios & technicians list specialized B2B repair or creative packages.",
-      ur: "اپنے کاروبار کی خصوصی مرمت یا ڈیزائن سروسز بھی مارکیٹ میں پیش کرتے ہیں۔",
+      en: "Local studios & repair shops post their own specialized services to gain clients.",
+      ur: "اپنے کاروبار کی خصوصی خدمات بھی ڈائریکٹری میں شامل کر کے نئے گاہک پاتے ہیں۔",
     },
-    highlightBadge: { en: "Doorstep + Digital in One App", ur: "مقامی اور آن لائن ایک ہی جگہ" },
+    highlightBadge: { en: "Local + Digital in One Directory", ur: "مقامی اور آن لائن ایک ہی فہرست میں" },
   },
 ];
 
@@ -131,51 +145,59 @@ export function ForEveryoneSection() {
 
   const steps = [
     {
-      icon: Languages,
+      icon: Search,
+      tint: "#e3f2ff",
+      color: "#035388",
       num: "01",
       title: {
-        en: "Pick or Post in English / اردو",
-        ur: "انگلش یا اردو میں سروس منتخب کریں",
+        en: "Search Any Service",
+        ur: "کوئی بھی سروس تلاش کریں",
       },
       body: {
-        en: "Browse verified Fiverr-style service cards or broadcast an urgent need in plain words.",
-        ur: "ماہرین کے کارڈز دیکھیں یا اپنی فوری ضرورت سادہ الفاظ میں پوسٹ کریں۔",
+        en: "Type what you need or tap a cute category pill — from Electrician & Plumber to Programmer & Video Editor.",
+        ur: "اپنی ضرورت لکھیں یا کیٹیگری منتخب کریں — الیکٹریشن اور پلمبر سے پروگرامر تک۔",
       },
     },
     {
-      icon: ArrowLeftRight,
+      icon: Star,
+      tint: "#fff2cc",
+      color: "#8a4b00",
       num: "02",
       title: {
-        en: "Agree on a Fair PKR Price",
-        ur: "باہمی رضامندی سے مناسب ریٹ طے کریں",
+        en: "Compare ★ Reviews & Ratings",
+        ur: "ریویوز اور ★ ریٹنگ دیکھیں",
       },
       body: {
-        en: "Like inDrive, offer your budget and compare real-time acceptances or counter-offers with ETA.",
-        ur: "اپنی مرضی کا ریٹ دیں اور ماہرین کی لائیو آفرز، ریٹنگ اور آمد کا وقت دیکھ کر انتخاب کریں۔",
+        en: "Find the best selection based on real customer reviews, star scores, completed jobs, and CNIC verification.",
+        ur: "اصلی گاہکوں کے ریویوز، اسٹار ریٹنگ اور تجربے کی بنیاد پر بہترین ماہر چنیں۔",
       },
     },
     {
-      icon: KeyRound,
+      icon: CheckCircle2,
+      tint: "#dff8ee",
+      color: "#0b6b46",
       num: "03",
       title: {
-        en: "CNIC Trust & 4-Digit Safety PIN",
-        ur: "شناختی کارڈ تصدیق اور 4 ہندسوں کا پن",
+        en: "Tap Continue & Relax",
+        ur: "آگے بڑھیں اور بکنگ مکمل کریں",
       },
       body: {
-        en: "Every member is verified. Share your 4-digit PIN when the pro arrives at your door or starts.",
-        ur: "ہر ممبر تصدیق شدہ ہے۔ کاریگر کے پہنچنے پر 4 ہندسوں کا حفاظتی پن کوڈ شیئر کریں۔",
+        en: "Confirm your timing and payment method, chat directly, and enjoy 4-digit Safety PIN peace of mind.",
+        ur: "وقت اور ادائیگی کا طریقہ چنیں، براہِ راست چیٹ کریں اور حفاظتی پن سے بے فکر رہیں۔",
       },
     },
     {
-      icon: Wallet,
+      icon: PlusCircle,
+      tint: "#ffede8",
+      color: "#c2410c",
       num: "04",
       title: {
-        en: "Instant Pay & Dual-Role Flip",
-        ur: "فوری ادائیگی اور دوہرا اکاؤنٹ",
+        en: "Or Post Your Own Service!",
+        ur: "یا اپنی سروس خود پوسٹ کریں!",
       },
       body: {
-        en: "Settle via Cash, Raast, JazzCash, or EasyPaisa — and flip into Provider Mode anytime to earn.",
-        ur: "نقد، راست یا جاز کیش سے ادائیگی کریں — اور جب چاہیں خود فراہم کنندہ بن کر کمائیں۔",
+        en: "Switch to Provider Mode anytime, directly post what service you offer, and see it added live right away.",
+        ur: "فراہم کنندہ موڈ میں جائیں، اپنی سروس پوسٹ کریں اور فوراً ڈائریکٹری میں شامل ہو جائیں۔",
       },
     },
   ];
@@ -183,143 +205,39 @@ export function ForEveryoneSection() {
   return (
     <section
       id="for-everyone"
-      className="border-t border-[var(--line)] bg-paper/70 py-16 sm:py-24"
+      className="border-t border-[var(--line)] bg-gradient-to-b from-[#fff9f0] to-[#f6fbf6] py-16 sm:py-22"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        {/* Simple 4-Card Flow Visual */}
         <Reveal>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-teal">
-            <ShieldCheck className="size-3.5 text-emerald" />
-            {t("Designed for Everyone", "ہر عمر اور ہر طبقے کے لیے")}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-coral-soft px-3.5 py-1 text-xs font-extrabold text-coral">
+            ✨ {t("Super Simple Flow", "نہایت آسان طریقہ کار")}
           </span>
           <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             {t(
-              "One account. Two roles. Built for every generation.",
-              "ایک اکاؤنٹ۔ دو کردار۔ ہر انسان کے لیے آسان۔",
+              "Search, check ★ reviews, and continue — or post your skill!",
+              "تلاش کریں، ★ ریویوز دیکھیں اور آگے بڑھیں — یا اپنا ہنر پوسٹ کریں!",
             )}
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            {t(
-              "Every registered FlexiWork user is both a Service Taker and a Service Provider — switch anytime without creating a second account.",
-              "فلیکسی ورک پر ہر رجسٹرڈ صارف بیک وقت خدمت حاصل کرنے والا بھی ہے اور خدمت فراہم کر کے کمانے والا بھی۔",
-            )}
-          </p>
         </Reveal>
 
-        {/* Persona Switcher Tabs */}
-        <LayoutGroup id="persona-tabs">
-          <div
-            className="mt-7 flex flex-wrap gap-2"
-            role="tablist"
-            aria-label={t("Who uses FlexiWork", "فلیکسی ورک کن کے لیے ہے")}
-          >
-            {personas.map((p) => {
-              const Icon = p.icon;
-              const active = p.id === activeId;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveId(p.id)}
-                  className={`relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-extrabold transition-colors sm:text-sm cursor-pointer ${
-                    active ? "text-white" : "text-ink hover:text-teal"
-                  }`}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId={reduce ? undefined : "persona-active-pill"}
-                      className="absolute inset-0 rounded-full bg-teal shadow-xs"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    />
-                  ) : (
-                    <span className="absolute inset-0 rounded-full border border-[var(--line-strong)] bg-white" />
-                  )}
-                  <Icon className="relative z-10 size-4" />
-                  <span className="relative z-10">{pick(p.tabLabel)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </LayoutGroup>
-
-        {/* Active Persona Showcase Card */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25 }}
-            className="mt-6 grid gap-6 rounded-[2rem] border border-[var(--line-strong)] bg-white p-6 shadow-[var(--shadow-sm)] sm:p-8 lg:grid-cols-12 lg:items-center"
-          >
-            <div className="lg:col-span-7">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-volt px-3 py-1 text-xs font-extrabold text-volt-ink">
-                <BadgeCheck className="size-3.5" />
-                {pick(current.highlightBadge)}
-              </span>
-              <h3 className="mt-4 font-display text-2xl font-extrabold leading-snug text-ink sm:text-3xl">
-                {pick(current.headline)}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-                {pick(current.story)}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <MagneticButton
-                  href="/#marketplace"
-                  variant="primary"
-                  onClick={() => setRoleMode("taker")}
-                >
-                  {t("Try as Service Taker", "بطور کسٹمر آزمائیں")}
-                </MagneticButton>
-                <MagneticButton
-                  href="/#marketplace"
-                  variant="ghost"
-                  onClick={() => setRoleMode("provider")}
-                >
-                  {t("Try as Service Provider", "بطور فراہم کنندہ آزمائیں")}
-                </MagneticButton>
-              </div>
-            </div>
-
-            {/* Dual Role Split Box */}
-            <div className="grid gap-3.5 lg:col-span-5">
-              <div className="rounded-2xl border border-[var(--line)] bg-[#faf8f3] p-4">
-                <span className="inline-block rounded-full bg-teal-soft px-2.5 py-0.5 text-[11px] font-extrabold text-teal">
-                  {t("Role 1 · Service Taker", "کردار 1 · خدمت حاصل کریں")}
-                </span>
-                <p className="mt-2 text-sm font-semibold text-ink">
-                  {pick(current.asTaker)}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-teal/20 bg-teal p-4 text-white">
-                <span className="inline-block rounded-full bg-volt px-2.5 py-0.5 text-[11px] font-extrabold text-volt-ink">
-                  {t("Role 2 · Service Provider", "کردار 2 · ہنر سے کمائیں")}
-                </span>
-                <p className="mt-2 text-sm font-semibold text-white/95">
-                  {pick(current.asProvider)}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-
-        {/* 4-Step How It Works Grid */}
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, idx) => {
             const Icon = step.icon;
             return (
               <Reveal
                 key={step.num}
-                delay={idx * 0.06}
-                className="rounded-3xl border border-[var(--line)] bg-white p-5 shadow-2xs"
+                delay={idx * 0.05}
+                className="card-cute rounded-[1.9rem] p-5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-teal-soft text-teal">
+                  <span
+                    className="grid size-12 place-items-center rounded-2xl"
+                    style={{ backgroundColor: step.tint, color: step.color }}
+                  >
                     <Icon className="size-5" />
                   </span>
-                  <span className="font-display text-2xl font-extrabold text-teal/20">
+                  <span className="rounded-full bg-paper px-2.5 py-0.5 font-display text-xs font-extrabold text-muted">
                     {step.num}
                   </span>
                 </div>
@@ -332,6 +250,120 @@ export function ForEveryoneSection() {
               </Reveal>
             );
           })}
+        </div>
+
+        {/* Built for Every Generation Showcase */}
+        <div className="mt-16">
+          <Reveal>
+            <h3 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+              {t(
+                "Loved by everyone — from campus students to grandparents",
+                "طلبہ، نوجوانوں، بزرگوں اور کاریگروں — سب کے لیے یکساں آسان",
+              )}
+            </h3>
+          </Reveal>
+
+          <LayoutGroup id="persona-tabs">
+            <div
+              className="mt-5 flex flex-wrap gap-2"
+              role="tablist"
+              aria-label={t("Who uses FlexiWork", "فلیکسی ورک کن کے لیے ہے")}
+            >
+              {personas.map((p) => {
+                const active = p.id === activeId;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveId(p.id)}
+                    className={`relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-extrabold transition-colors sm:text-sm cursor-pointer ${
+                      active ? "text-white" : "text-ink hover:text-teal"
+                    }`}
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId={reduce ? undefined : "persona-active-pill"}
+                        className="absolute inset-0 rounded-full bg-teal shadow-xs"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      />
+                    ) : (
+                      <span className="absolute inset-0 rounded-full border border-[var(--line-strong)] bg-white" />
+                    )}
+                    <span className="relative z-10">{p.emoji}</span>
+                    <span className="relative z-10">{pick(p.tabLabel)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.24 }}
+              className="card-cute mt-5 grid gap-6 rounded-[2.1rem] p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
+            >
+              <div className="lg:col-span-7">
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold"
+                  style={{
+                    backgroundColor: current.tint,
+                    color: current.accent,
+                  }}
+                >
+                  <BadgeCheck className="size-3.5" />
+                  {pick(current.highlightBadge)}
+                </span>
+                <h4 className="mt-4 font-display text-2xl font-extrabold leading-snug text-ink sm:text-3xl">
+                  {pick(current.headline)}
+                </h4>
+                <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+                  {pick(current.story)}
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <MagneticButton
+                    href="/#marketplace"
+                    variant="primary"
+                    onClick={() => setRoleMode("taker")}
+                  >
+                    {t("Search Top-Rated Pros", "بہترین ماہرین تلاش کریں")}
+                  </MagneticButton>
+                  <MagneticButton
+                    href="/#marketplace"
+                    variant="coral"
+                    onClick={() => setRoleMode("provider")}
+                  >
+                    {t("Post Your Service", "اپنی سروس پوسٹ کریں")}
+                  </MagneticButton>
+                </div>
+              </div>
+
+              <div className="grid gap-3.5 lg:col-span-5">
+                <div className="rounded-2xl border border-[var(--line)] bg-[#fffdf9] p-4">
+                  <span className="inline-block rounded-full bg-butter px-3 py-0.5 text-[11px] font-extrabold text-[#7c4200]">
+                    🔍 {t("As a Service Taker", "بطور خدمت حاصل کرنے والے")}
+                  </span>
+                  <p className="mt-2 text-sm font-bold text-ink">
+                    {pick(current.asTaker)}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-emerald/25 bg-emerald-soft/75 p-4">
+                  <span className="inline-block rounded-full bg-emerald px-3 py-0.5 text-[11px] font-extrabold text-white">
+                    ✨ {t("As a Service Provider", "بطور خدمت فراہم کرنے والے")}
+                  </span>
+                  <p className="mt-2 text-sm font-bold text-ink">
+                    {pick(current.asProvider)}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </section>

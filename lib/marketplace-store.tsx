@@ -15,42 +15,13 @@ import type { BiText } from "./i18n";
 import {
   categories,
   initialListings,
-  initialOpenRequests,
   type CategoryId,
   type DeliveryKind,
-  type OpenCustomerRequest,
   type ServiceProviderListing,
+  type SortOption,
 } from "./marketplace-data";
 
 export type UserRoleMode = "taker" | "provider";
-
-export type IncomingBid = {
-  id: string;
-  listingId: string;
-  providerName: string;
-  providerNameUr: string;
-  initials: string;
-  avatarBg: string;
-  avatarText: string;
-  rating: number;
-  completedJobs: number;
-  offerPkr: number;
-  isExactMatch: boolean;
-  etaText: BiText;
-  note: BiText;
-};
-
-export type ActiveBroadcast = {
-  id: string;
-  category: Exclude<CategoryId, "all">;
-  urgent: boolean;
-  title: string;
-  city: string;
-  offerPkr: number;
-  paymentMethod: "Cash" | "Raast" | "JazzCash" | "EasyPaisa";
-  createdAt: string;
-  bids: IncomingBid[];
-};
 
 export type OrderStage = "matched" | "enroute" | "working" | "completed";
 
@@ -63,6 +34,7 @@ export type ChatEntry = {
 
 export type ActiveOrder = {
   id: string;
+  listingId: string;
   roleWhenBooked: UserRoleMode;
   counterpartName: string;
   counterpartNameUr: string;
@@ -72,12 +44,12 @@ export type ActiveOrder = {
   title: BiText;
   category: Exclude<CategoryId, "all">;
   agreedPkr: number;
+  scheduleSlot: string;
   paymentMethod: "Cash" | "Raast" | "JazzCash" | "EasyPaisa";
   etaOrSpeed: BiText;
   stage: OrderStage;
   pinCode: string;
   messages: ChatEntry[];
-  rated?: number;
 };
 
 export type UserProfile = {
@@ -99,7 +71,7 @@ type PersistedAccount = {
   customListings: ServiceProviderListing[];
 };
 
-const STORAGE_KEY = "fw-marketplace-v1";
+const STORAGE_KEY = "fw-marketplace-v2";
 
 const DEFAULT_PERSISTED: PersistedAccount = {
   roleMode: "taker",
@@ -179,34 +151,30 @@ type MarketplaceContextValue = {
   profile: UserProfile;
   toggleProviderOnline: () => void;
   verifyUserCnic: () => void;
+  // Shared search & review-sorting controls
+  searchQuery: string;
+  setSearchQuery: (q: string) => void;
+  selectedCategory: CategoryId;
+  setSelectedCategory: (cat: CategoryId) => void;
+  cityFilter: string;
+  setCityFilter: (city: string) => void;
+  sortBy: SortOption;
+  setSortBy: (sort: SortOption) => void;
   listings: ServiceProviderListing[];
-  openRequests: OpenCustomerRequest[];
+  myPostedListings: ServiceProviderListing[];
+  // Taker Continue / Booking flow
   selectedListing: ServiceProviderListing | null;
   openOfferModal: (listing: ServiceProviderListing) => void;
   closeOfferModal: () => void;
-  bookListingWithOffer: (
+  confirmServiceBooking: (
     listing: ServiceProviderListing,
-    offerPkr: number,
+    scheduleSlot: string,
     note: string,
     paymentMethod: "Cash" | "Raast" | "JazzCash" | "EasyPaisa",
   ) => void;
-  broadcast: ActiveBroadcast | null;
-  launchBroadcast: (input: {
-    category: Exclude<CategoryId, "all">;
-    urgent: boolean;
-    title: string;
-    city: string;
-    offerPkr: number;
-    paymentMethod: "Cash" | "Raast" | "JazzCash" | "EasyPaisa";
-  }) => void;
-  updateBroadcastPrice: (delta: number) => void;
-  clearBroadcast: () => void;
-  acceptIncomingBid: (bid: IncomingBid) => void;
-  respondToCustomerRequest: (
-    req: OpenCustomerRequest,
-    yourOfferPkr: number,
-  ) => void;
+  // Provider Direct Service Posting flow
   publishMyService: (input: {
+    providerDisplayName?: string;
     category: Exclude<CategoryId, "all">;
     deliveryKind: DeliveryKind;
     urgentReady: boolean;
@@ -214,13 +182,16 @@ type MarketplaceContextValue = {
     title: string;
     summary: string;
     startingPrice: number;
+    skillsCsv?: string;
   }) => ServiceProviderListing;
+  removeMyService: (id: string) => void;
+  // Active Order & Reviews
   activeOrder: ActiveOrder | null;
   orderDrawerOpen: boolean;
   setOrderDrawerOpen: (open: boolean) => void;
   advanceOrderStage: () => void;
   sendOrderMessage: (text: string) => void;
-  completeAndRateOrder: (stars: number) => void;
+  completeAndRateOrder: (stars: number, reviewText?: string) => void;
   withdrawEarnings: (method: "Raast" | "JazzCash" | "EasyPaisa") => string | null;
   toast: BiText | null;
   dismissToast: () => void;
@@ -243,21 +214,45 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   );
   const { roleMode, profile, customListings } = persisted;
 
-  const listings = useMemo(
-    () => [...customListings, ...initialListings],
-    [customListings],
-  );
+  // Shared Search & Rating Sort State
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId>("all");
+  const [cityFilter, setCityFilter] = useState("All");
+  const [sortBy, setSortBy] = useState<SortOption>("top-rated");
 
-  const [openRequests, setOpenRequests] =
-    useState<OpenCustomerRequest[]>(initialOpenRequests);
+  const [extraReviews, setExtraReviews] = useState<
+    Record<string, ServiceProviderListing["reviews"]>
+  >({});
+
+  const listings = useMemo(() => {
+    const combined = [...customListings, ...initialListings];
+    return combined.map((item) => {
+      const added = extraReviews[item.id];
+      if (!added || added.length === 0) return item;
+      const allRevs = [...added, ...item.reviews];
+      const totalCount = item.reviewsCount + added.length;
+      const newAvg =
+        Math.round(
+          ((item.rating * item.reviewsCount +
+            added.reduce((acc, r) => acc + r.stars, 0)) /
+            totalCount) *
+            100,
+        ) / 100;
+      return {
+        ...item,
+        rating: Math.min(5, newAvg),
+        reviewsCount: totalCount,
+        reviews: allRevs,
+      };
+    });
+  }, [customListings, extraReviews]);
+
   const [selectedListing, setSelectedListing] =
     useState<ServiceProviderListing | null>(null);
-  const [broadcast, setBroadcast] = useState<ActiveBroadcast | null>(null);
   const [activeOrder, setActiveOrder] = useState<ActiveOrder | null>(null);
   const [orderDrawerOpen, setOrderDrawerOpen] = useState(false);
   const [toast, setToast] = useState<BiText | null>(null);
 
-  const bidTimersRef = useRef<number[]>([]);
   const toastTimerRef = useRef<number | null>(null);
 
   const showToast = useCallback((msg: BiText) => {
@@ -274,7 +269,6 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     return () => {
-      bidTimersRef.current.forEach((id) => window.clearTimeout(id));
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
@@ -285,12 +279,12 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       showToast(
         mode === "provider"
           ? {
-              en: "Switched to Provider Mode — accept live jobs or list your skills!",
-              ur: "اب آپ فراہم کنندہ موڈ میں ہیں — لائیو کام قبول کریں اور کمائیں!",
+              en: "Provider Mode active — post the service you offer and get discovered!",
+              ur: "فراہم کنندہ موڈ فعال — اپنی سروس پوسٹ کریں اور کمائیں!",
             }
           : {
-              en: "Switched to Taker Mode — hire urgent local pros or digital talent.",
-              ur: "اب آپ کسٹمر موڈ میں ہیں — فوری کاریگر یا ماہر تلاش کریں۔",
+              en: "Finder Mode active — search services, compare ★ reviews, and continue!",
+              ur: "کسٹمر موڈ فعال — سروس تلاش کریں، ریویوز دیکھیں اور آگے بڑھیں!",
             },
       );
     },
@@ -310,11 +304,11 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     showToast(
       nextOnline
         ? {
-            en: "You are now Online — nearby & remote clients can send you offers.",
-            ur: "آپ اب آن لائن ہیں — گاہک آپ کو کام کی آفر بھیج سکتے ہیں۔",
+            en: "Your posted services are marked Online & Ready!",
+            ur: "آپ کی سروسز اب آن لائن اور دستیاب ہیں!",
           }
         : {
-            en: "Paused availability — you won't receive urgent alerts.",
+            en: "Paused availability on your posted services.",
             ur: "آپ کی دستیابی عارضی طور پر بند کر دی گئی ہے۔",
           },
     );
@@ -326,8 +320,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       profile: { ...prev.profile, cnicVerified: true },
     }));
     showToast({
-      en: "CNIC & Liveness Verified — trust badge active on both Taker & Provider profiles.",
-      ur: "شناختی کارڈ کی تصدیق مکمل — ٹرسٹ بیج فعال ہو گیا ہے۔",
+      en: "CNIC Verified badge enabled on your profile!",
+      ur: "شناختی کارڈ تصدیق کا بیج فعال ہو گیا!",
     });
   }, [showToast]);
 
@@ -339,16 +333,17 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     setSelectedListing(null);
   }, []);
 
-  const bookListingWithOffer = useCallback(
+  const confirmServiceBooking = useCallback(
     (
       listing: ServiceProviderListing,
-      offerPkr: number,
+      scheduleSlot: string,
       note: string,
       paymentMethod: "Cash" | "Raast" | "JazzCash" | "EasyPaisa",
     ) => {
       const pin = String(Math.floor(1000 + Math.random() * 9000));
       const order: ActiveOrder = {
-        id: `ORD-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+        id: `FW-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+        listingId: listing.id,
         roleWhenBooked: "taker",
         counterpartName: listing.providerName,
         counterpartNameUr: listing.providerNameUr,
@@ -357,7 +352,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
         avatarText: listing.avatarText,
         title: listing.title,
         category: listing.category,
-        agreedPkr: offerPkr,
+        agreedPkr: listing.startingPrice,
+        scheduleSlot,
         paymentMethod,
         etaOrSpeed: listing.etaOrSpeed,
         stage: "matched",
@@ -366,7 +362,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
           {
             id: crypto.randomUUID(),
             sender: "system",
-            text: `Offer locked at PKR ${offerPkr.toLocaleString("en-PK")} (${paymentMethod}). Safety PIN: ${pin}`,
+            text: `Booking confirmed (${scheduleSlot}) · PKR ${listing.startingPrice.toLocaleString("en-PK")} via ${paymentMethod} · Safety PIN: ${pin}`,
             time: nowClock(),
           },
           ...(note.trim()
@@ -384,8 +380,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
             sender: "counterpart",
             text:
               listing.deliveryKind === "onsite"
-                ? `Salam! Accepted your PKR ${offerPkr.toLocaleString("en-PK")} offer. Packing my toolkit and heading your way now.`
-                : `Salam! Accepted your PKR ${offerPkr.toLocaleString("en-PK")} offer. Starting work right away — share any files here.`,
+                ? `Salam! Thank you for choosing my service (${listing.rating}★). Heading out shortly for your ${scheduleSlot} slot!`
+                : `Salam! Excited to work with you. Starting right away for your ${scheduleSlot} request!`,
             time: nowClock(),
           },
         ],
@@ -394,204 +390,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       setActiveOrder(order);
       setOrderDrawerOpen(true);
       showToast({
-        en: `Offer accepted by ${listing.providerName}! Live tracker opened.`,
-        ur: `${listing.providerNameUr} نے آپ کی آفر قبول کر لی! لائیو ٹریکر کھل گیا۔`,
-      });
-    },
-    [showToast],
-  );
-
-  const clearBroadcast = useCallback(() => {
-    bidTimersRef.current.forEach((id) => window.clearTimeout(id));
-    bidTimersRef.current = [];
-    setBroadcast(null);
-  }, []);
-
-  const launchBroadcast = useCallback(
-    (input: {
-      category: Exclude<CategoryId, "all">;
-      urgent: boolean;
-      title: string;
-      city: string;
-      offerPkr: number;
-      paymentMethod: "Cash" | "Raast" | "JazzCash" | "EasyPaisa";
-    }) => {
-      bidTimersRef.current.forEach((id) => window.clearTimeout(id));
-      bidTimersRef.current = [];
-
-      const id = `REQ-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-      setBroadcast({
-        id,
-        ...input,
-        createdAt: nowClock(),
-        bids: [],
-      });
-
-      const sameCat = listings.filter((l) => l.category === input.category);
-      const others = listings.filter((l) => l.category !== input.category);
-      const pool = [...sameCat, ...others].slice(0, 3);
-
-      pool.forEach((candidate, idx) => {
-        const timer = window.setTimeout(() => {
-          const multiplier = idx === 0 ? 1 : idx === 1 ? 1.15 : 0.95;
-          const roundedOffer =
-            idx === 0
-              ? input.offerPkr
-              : Math.max(500, Math.round((input.offerPkr * multiplier) / 50) * 50);
-
-          const bid: IncomingBid = {
-            id: `${id}-bid-${idx}`,
-            listingId: candidate.id,
-            providerName: candidate.providerName,
-            providerNameUr: candidate.providerNameUr,
-            initials: candidate.initials,
-            avatarBg: candidate.avatarBg,
-            avatarText: candidate.avatarText,
-            rating: candidate.rating,
-            completedJobs: candidate.completedJobs,
-            offerPkr: roundedOffer,
-            isExactMatch: roundedOffer <= input.offerPkr,
-            etaText:
-              candidate.deliveryKind === "onsite"
-                ? {
-                    en: `${11 + idx * 5} min away · ${(1.4 + idx * 0.9).toFixed(1)} km`,
-                    ur: `${11 + idx * 5} منٹ کی دوری پر`,
-                  }
-                : {
-                    en: idx === 0 ? "Online · Can start now" : "Online · Fast delivery",
-                    ur: "آن لائن · ابھی شروع کرنے کو تیار",
-                  },
-            note:
-              roundedOffer <= input.offerPkr
-                ? {
-                    en: "Accepted your exact price! Ready to start immediately.",
-                    ur: "آپ کے دیے گئے ریٹ پر تیار! ابھی کام شروع کر سکتے ہیں۔",
-                  }
-                : {
-                    en: "Includes spare consumables & priority arrival.",
-                    ur: "فوری آمد اور مکمل سامان کے ساتھ کاؤنٹر آفر۔",
-                  },
-          };
-
-          setBroadcast((prev) => {
-            if (!prev || prev.id !== id) return prev;
-            return { ...prev, bids: [...prev.bids, bid] };
-          });
-        }, 700 + idx * 950);
-
-        bidTimersRef.current.push(timer);
-      });
-    },
-    [listings],
-  );
-
-  const updateBroadcastPrice = useCallback((delta: number) => {
-    setBroadcast((prev) => {
-      if (!prev) return null;
-      const nextOffer = Math.max(400, prev.offerPkr + delta);
-      return {
-        ...prev,
-        offerPkr: nextOffer,
-        bids: prev.bids.map((b, i) =>
-          i === 0
-            ? { ...b, offerPkr: nextOffer, isExactMatch: true }
-            : { ...b, isExactMatch: b.offerPkr <= nextOffer },
-        ),
-      };
-    });
-  }, []);
-
-  const acceptIncomingBid = useCallback(
-    (bid: IncomingBid) => {
-      if (!broadcast) return;
-      const pin = String(Math.floor(1000 + Math.random() * 9000));
-      const catMeta = categories.find((c) => c.id === broadcast.category);
-      const order: ActiveOrder = {
-        id: `ORD-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
-        roleWhenBooked: "taker",
-        counterpartName: bid.providerName,
-        counterpartNameUr: bid.providerNameUr,
-        counterpartInitials: bid.initials,
-        avatarBg: bid.avatarBg,
-        avatarText: bid.avatarText,
-        title: {
-          en: broadcast.title || `${catMeta?.label.en ?? "Service"} Request`,
-          ur: broadcast.title || `${catMeta?.label.ur ?? "خدمت"} کی درخواست`,
-        },
-        category: broadcast.category,
-        agreedPkr: bid.offerPkr,
-        paymentMethod: broadcast.paymentMethod,
-        etaOrSpeed: bid.etaText,
-        stage: "matched",
-        pinCode: pin,
-        messages: [
-          {
-            id: crypto.randomUUID(),
-            sender: "system",
-            text: `Matched at PKR ${bid.offerPkr.toLocaleString("en-PK")} · Safety PIN ${pin}`,
-            time: nowClock(),
-          },
-          {
-            id: crypto.randomUUID(),
-            sender: "counterpart",
-            text: `Salam! Thank you for accepting. I'm on it right now!`,
-            time: nowClock(),
-          },
-        ],
-      };
-      clearBroadcast();
-      setActiveOrder(order);
-      setOrderDrawerOpen(true);
-      showToast({
-        en: `Booked ${bid.providerName} for PKR ${bid.offerPkr.toLocaleString("en-PK")}!`,
-        ur: `${bid.providerNameUr} کو بک کر لیا گیا!`,
-      });
-    },
-    [broadcast, clearBroadcast, showToast],
-  );
-
-  const respondToCustomerRequest = useCallback(
-    (req: OpenCustomerRequest, yourOfferPkr: number) => {
-      const pin = String(Math.floor(1000 + Math.random() * 9000));
-      const order: ActiveOrder = {
-        id: `JOB-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
-        roleWhenBooked: "provider",
-        counterpartName: req.customerName,
-        counterpartNameUr: req.customerName,
-        counterpartInitials: req.customerInitials,
-        avatarBg: "#16424a",
-        avatarText: "#ffffff",
-        title: req.title,
-        category: req.category,
-        agreedPkr: yourOfferPkr,
-        paymentMethod: req.paymentMethod,
-        etaOrSpeed: {
-          en: "Client accepted your offer!",
-          ur: "گاہک نے آپ کی آفر منظور کر لی!",
-        },
-        stage: "matched",
-        pinCode: pin,
-        messages: [
-          {
-            id: crypto.randomUUID(),
-            sender: "system",
-            text: `${req.customerName} locked your PKR ${yourOfferPkr.toLocaleString("en-PK")} offer (${req.paymentMethod}). Job PIN: ${pin}`,
-            time: nowClock(),
-          },
-          {
-            id: crypto.randomUUID(),
-            sender: "counterpart",
-            text: `Salam! Accepted your PKR ${yourOfferPkr.toLocaleString("en-PK")} offer. Location: ${req.location.en}`,
-            time: nowClock(),
-          },
-        ],
-      };
-      setOpenRequests((prev) => prev.filter((r) => r.id !== req.id));
-      setActiveOrder(order);
-      setOrderDrawerOpen(true);
-      showToast({
-        en: `${req.customerName} accepted your PKR ${yourOfferPkr.toLocaleString("en-PK")} offer!`,
-        ur: `${req.customerName} نے آپ کی آفر قبول کر لی! کام شروع کریں۔`,
+        en: `Confirmed with ${listing.providerName}! Live tracker is ready.`,
+        ur: `${listing.providerNameUr} کے ساتھ بکنگ کنفرم ہو گئی!`,
       });
     },
     [showToast],
@@ -599,6 +399,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
 
   const publishMyService = useCallback(
     (input: {
+      providerDisplayName?: string;
       category: Exclude<CategoryId, "all">;
       deliveryKind: DeliveryKind;
       urgentReady: boolean;
@@ -606,59 +407,121 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       title: string;
       summary: string;
       startingPrice: number;
+      skillsCsv?: string;
     }) => {
       const curProfile = readAccountStore().profile;
+      const catMeta = categories.find((c) => c.id === input.category);
+      const cleanName = input.providerDisplayName?.trim() || curProfile.name;
+      const initials = cleanName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0]?.toUpperCase() ?? "")
+        .join("") || curProfile.initials;
+
+      const parsedSkills = (input.skillsCsv ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 4)
+        .map((s) => ({ en: s, ur: s }));
+
+      const skills =
+        parsedSkills.length > 0
+          ? parsedSkills
+          : [
+              { en: "Verified Member", ur: "تصدیق شدہ ممبر" },
+              { en: "Fast Response", ur: "فوری رابطہ" },
+            ];
+
       const created: ServiceProviderListing = {
         id: `my-srv-${Date.now()}`,
-        providerName: `${curProfile.name} (You)`,
-        providerNameUr: `${curProfile.nameUr} (آپ)`,
-        initials: curProfile.initials,
-        avatarBg: "#c8f169",
-        avatarText: "#112e28",
-        personaTag: { en: "Dual-Role Member · Verified", ur: "تصدیق شدہ ممبر" },
+        isMine: true,
+        providerName: cleanName,
+        providerNameUr:
+          cleanName === curProfile.name ? curProfile.nameUr : cleanName,
+        initials,
+        avatarBg: catMeta?.bgTint ?? "#effbd0",
+        avatarText: catMeta?.accent ?? "#15352d",
+        personaTag: {
+          en: "Verified FlexiWork Provider",
+          ur: "تصدیق شدہ فلیکسی ورک ماہر",
+        },
         category: input.category,
         deliveryKind: input.deliveryKind,
         urgentReady: input.urgentReady,
         online: true,
         cnicVerified: curProfile.cnicVerified,
-        city: input.city,
-        cityUr: input.city === "Remote" ? "آن لائن" : input.city,
+        city: input.deliveryKind === "remote" ? "Remote" : input.city,
+        cityUr:
+          input.deliveryKind === "remote" || input.city === "Remote"
+            ? "آن لائن"
+            : input.city,
         area: {
-          en: input.city === "Remote" ? "Online Delivery" : `${input.city} Metro`,
-          ur: input.city === "Remote" ? "آن لائن ڈلیوری" : input.city,
+          en:
+            input.deliveryKind === "remote"
+              ? "Online Nationwide"
+              : `${input.city} Area`,
+          ur:
+            input.deliveryKind === "remote"
+              ? "پورے پاکستان میں آن لائن"
+              : input.city,
         },
         etaOrSpeed: input.urgentReady
-          ? { en: "Ready in ~15 min", ur: "15 منٹ میں دستیاب" }
-          : { en: "Same-day response", ur: "آج ہی دستیاب" },
-        distanceKm: input.deliveryKind === "onsite" ? 1.2 : undefined,
+          ? { en: "Available in ~15 mins", ur: "15 منٹ میں دستیاب" }
+          : { en: "Same-day service", ur: "آج ہی دستیاب" },
+        etaMinutes: input.urgentReady ? 15 : 30,
         title: { en: input.title, ur: input.title },
         summary: { en: input.summary, ur: input.summary },
         startingPrice: input.startingPrice,
-        priceUnit: { en: "starting offer", ur: "ابتدائی ریٹ" },
+        priceUnit: { en: "service rate", ur: "سروس ریٹ" },
         rating: 5.0,
-        reviewsCount: 12,
+        reviewsCount: 1,
+        fiveStarPct: 100,
         completedJobs: curProfile.completedAsProvider + 1,
-        skills: [
-          { en: "Fair Negotiation", ur: "مناسب ریٹ" },
-          { en: "Fast Response", ur: "فوری رابطہ" },
-        ],
-        sampleReview: {
-          author: "Verified FlexiWork Client",
-          text: {
-            en: "Super responsive and delivered exactly as promised.",
-            ur: "بہترین اور بروقت کام، مکمل اطمینان!",
+        skills,
+        reviews: [
+          {
+            id: `rev-${Date.now()}`,
+            author: "FlexiWork Verified",
+            roleTag: { en: "Community Badge", ur: "کمیونٹی تصدیق" },
+            stars: 5,
+            dateLabel: { en: "Just listed", ur: "ابھی شامل ہوئی" },
+            comment: {
+              en: "CNIC-verified member ready to take bookings with full FlexiWork Safety PIN protection.",
+              ur: "شناختی کارڈ سے تصدیق شدہ ممبر — فوری بکنگ کے لیے دستیاب۔",
+            },
           },
-        },
+        ],
       };
+
       updateAccountStore((prev) => ({
         ...prev,
         customListings: [created, ...prev.customListings],
       }));
+
+      setSelectedCategory(input.category);
+      setSearchQuery("");
+      setCityFilter("All");
+
       showToast({
-        en: "Your service is now LIVE in the FlexiWork marketplace!",
-        ur: "آپ کی سروس اب فلیکسی ورک مارکیٹ میں لائیو ہے!",
+        en: "Woohoo! Your service is now live in the search directory!",
+        ur: "مبارک ہو! آپ کی سروس اب تلاش کی فہرست میں لائیو شامل ہو گئی ہے!",
       });
       return created;
+    },
+    [showToast],
+  );
+
+  const removeMyService = useCallback(
+    (id: string) => {
+      updateAccountStore((prev) => ({
+        ...prev,
+        customListings: prev.customListings.filter((item) => item.id !== id),
+      }));
+      showToast({
+        en: "Removed service from the directory.",
+        ur: "سروس فہرست سے ہٹا دی گئی ہے۔",
+      });
     },
     [showToast],
   );
@@ -670,10 +533,10 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       const idx = order.indexOf(prev.stage);
       const nextStage = order[Math.min(order.length - 1, idx + 1)];
       const stageNotes: Record<OrderStage, string> = {
-        matched: "Order matched.",
-        enroute: "Status updated: On the way / Setup in progress.",
-        working: "PIN verified — active work underway.",
-        completed: `Job marked complete! PKR ${prev.agreedPkr.toLocaleString("en-PK")} settled via ${prev.paymentMethod}.`,
+        matched: "Booking confirmed.",
+        enroute: "Provider is on the way / preparing deliverables.",
+        working: "Safety PIN verified — service in progress.",
+        completed: `Service completed! PKR ${prev.agreedPkr.toLocaleString("en-PK")} ready via ${prev.paymentMethod}.`,
       };
       return {
         ...prev,
@@ -720,51 +583,52 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
             {
               id: crypto.randomUUID(),
               sender: "counterpart",
-              text: "Got it! Noted — keeping you updated right here.",
+              text: "Got your message! Everything is on track.",
               time: nowClock(),
             },
           ],
         };
       });
-    }, 850);
+    }, 800);
   }, []);
 
   const completeAndRateOrder = useCallback(
-    (stars: number) => {
+    (stars: number, reviewText?: string) => {
       if (!activeOrder) return;
       const amount = activeOrder.agreedPkr;
-      const wasProvider = activeOrder.roleWhenBooked === "provider";
+      const listingId = activeOrder.listingId;
+
+      if (reviewText?.trim()) {
+        setExtraReviews((prev) => ({
+          ...prev,
+          [listingId]: [
+            {
+              id: crypto.randomUUID(),
+              author: readAccountStore().profile.name,
+              roleTag: { en: "Verified Booking", ur: "تصدیق شدہ بکنگ" },
+              stars,
+              dateLabel: { en: "Just now", ur: "ابھی" },
+              comment: { en: reviewText.trim(), ur: reviewText.trim() },
+            },
+            ...(prev[listingId] ?? []),
+          ],
+        }));
+      }
+
       updateAccountStore((prev) => ({
         ...prev,
         profile: {
           ...prev.profile,
-          earnedPkr: wasProvider
-            ? prev.profile.earnedPkr + amount
-            : prev.profile.earnedPkr,
-          spentPkr: !wasProvider
-            ? prev.profile.spentPkr + amount
-            : prev.profile.spentPkr,
-          completedAsProvider: wasProvider
-            ? prev.profile.completedAsProvider + 1
-            : prev.profile.completedAsProvider,
-          bookedAsTaker: !wasProvider
-            ? prev.profile.bookedAsTaker + 1
-            : prev.profile.bookedAsTaker,
+          spentPkr: prev.profile.spentPkr + amount,
+          bookedAsTaker: prev.profile.bookedAsTaker + 1,
         },
       }));
       setActiveOrder(null);
       setOrderDrawerOpen(false);
-      showToast(
-        wasProvider
-          ? {
-              en: `PKR ${amount.toLocaleString("en-PK")} added to your FlexiWork wallet! (${stars}★ rating)`,
-              ur: `روپے ${amount.toLocaleString("en-PK")} آپ کے والٹ میں شامل ہو گئے!`,
-            }
-          : {
-              en: `Thank you for your ${stars}★ review! Order completed cleanly.`,
-              ur: `${stars} اسٹار ریویو کا شکریہ! آرڈر کامیابی سے مکمل ہوا۔`,
-            },
-      );
+      showToast({
+        en: `Thank you for your ${stars}★ review! It now helps others pick the best pro.`,
+        ur: `${stars} اسٹار ریویو کا شکریہ! آپ کا ریویو شامل کر دیا گیا ہے۔`,
+      });
     },
     [activeOrder, showToast],
   );
@@ -795,19 +659,22 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       profile,
       toggleProviderOnline,
       verifyUserCnic,
+      searchQuery,
+      setSearchQuery,
+      selectedCategory,
+      setSelectedCategory,
+      cityFilter,
+      setCityFilter,
+      sortBy,
+      setSortBy,
       listings,
-      openRequests,
+      myPostedListings: customListings,
       selectedListing,
       openOfferModal,
       closeOfferModal,
-      bookListingWithOffer,
-      broadcast,
-      launchBroadcast,
-      updateBroadcastPrice,
-      clearBroadcast,
-      acceptIncomingBid,
-      respondToCustomerRequest,
+      confirmServiceBooking,
       publishMyService,
+      removeMyService,
       activeOrder,
       orderDrawerOpen,
       setOrderDrawerOpen,
@@ -825,19 +692,18 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       profile,
       toggleProviderOnline,
       verifyUserCnic,
+      searchQuery,
+      selectedCategory,
+      cityFilter,
+      sortBy,
       listings,
-      openRequests,
+      customListings,
       selectedListing,
       openOfferModal,
       closeOfferModal,
-      bookListingWithOffer,
-      broadcast,
-      launchBroadcast,
-      updateBroadcastPrice,
-      clearBroadcast,
-      acceptIncomingBid,
-      respondToCustomerRequest,
+      confirmServiceBooking,
       publishMyService,
+      removeMyService,
       activeOrder,
       orderDrawerOpen,
       advanceOrderStage,

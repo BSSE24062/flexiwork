@@ -2,13 +2,12 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowRight,
   BadgeCheck,
   Clock,
   MapPin,
-  Minus,
-  Plus,
+  MessageSquareHeart,
   ShieldCheck,
-  Star,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -20,10 +19,11 @@ import {
 } from "@/lib/marketplace-data";
 import { useMarketplace } from "@/lib/marketplace-store";
 
-const paymentOptions = ["Raast", "Cash", "JazzCash", "EasyPaisa"] as const;
+const paymentOptions = ["Cash", "Raast", "JazzCash", "EasyPaisa"] as const;
 
 export function OfferBookingModal() {
-  const { selectedListing, closeOfferModal, bookListingWithOffer } = useMarketplace();
+  const { selectedListing, closeOfferModal, confirmServiceBooking } =
+    useMarketplace();
   const { t } = useI18n();
 
   return (
@@ -33,13 +33,13 @@ export function OfferBookingModal() {
           className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/40 p-3 backdrop-blur-xs sm:items-center sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label={t("Book or Make an Offer", "بکنگ یا آفر بھیجیں")}
+          aria-label={t("Service Reviews & Continue", "ریویوز دیکھیں اور آگے بڑھیں")}
         >
-          <OfferBookingCard
+          <ServiceSelectionCard
             key={selectedListing.id}
             listing={selectedListing}
             onClose={closeOfferModal}
-            onConfirm={bookListingWithOffer}
+            onConfirm={confirmServiceBooking}
           />
         </div>
       ) : null}
@@ -47,7 +47,7 @@ export function OfferBookingModal() {
   );
 }
 
-function OfferBookingCard({
+function ServiceSelectionCard({
   listing,
   onClose,
   onConfirm,
@@ -56,13 +56,23 @@ function OfferBookingCard({
   onClose: () => void;
   onConfirm: (
     listing: ServiceProviderListing,
-    offerPkr: number,
+    scheduleSlot: string,
     note: string,
     paymentMethod: "Cash" | "Raast" | "JazzCash" | "EasyPaisa",
   ) => void;
 }) {
   const { lang, t, pick } = useI18n();
-  const [offerPkr, setOfferPkr] = useState(listing.startingPrice);
+
+  const slotChoices = [
+    {
+      id: "urgent",
+      label: t("⚡ Urgent Now (15–20m)", "⚡ ابھی فوری (15–20 منٹ)"),
+    },
+    { id: "today", label: t("🌤️ Today", "🌤️ آج") },
+    { id: "tomorrow", label: t("📅 Tomorrow", "📅 کل") },
+  ];
+
+  const [slot, setSlot] = useState(slotChoices[0].label);
   const [note, setNote] = useState("");
   const [payment, setPayment] = useState<(typeof paymentOptions)[number]>(
     listing.deliveryKind === "onsite" ? "Cash" : "Raast",
@@ -71,14 +81,12 @@ function OfferBookingCard({
   const quickNotes =
     listing.deliveryKind === "onsite"
       ? [
-          t("Urgent — please come right now", "فوری ضرورت ہے، ابھی آ جائیں"),
-          t("Call on arrival at main gate", "گیٹ پر پہنچ کر کال کریں"),
-          t("Bring toolkit & spare parts", "ضروری اوزار ساتھ لائیں"),
+          t("Please ring bell at main gate", "گیٹ پر پہنچ کر گھنٹی بجائیں"),
+          t("Bring required tools along", "ضروری اوزار ساتھ لائیں"),
         ]
       : [
-          t("Need fast delivery today", "آج ہی فوری ڈلیوری چاہیے"),
-          t("Files are ready to share", "فائلز بالکل تیار ہیں"),
-          t("Let's discuss scope in chat", "چیٹ میں تفصیل بات کرتے ہیں"),
+          t("Files & details ready to share", "فائلز اور تفصیل بالکل تیار ہیں"),
+          t("Need priority turnaround", "جلد ڈلیوری درکار ہے"),
         ];
 
   return (
@@ -87,21 +95,21 @@ function OfferBookingCard({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 24, scale: 0.97 }}
       transition={{ type: "spring", stiffness: 380, damping: 30 }}
-      className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[var(--line-strong)] bg-white p-5 shadow-[var(--shadow-lg)] sm:p-7"
+      className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[2.2rem] border-2 border-[var(--line-strong)] bg-white p-5 shadow-[var(--shadow-lg)] sm:p-7"
     >
       <button
         type="button"
         onClick={onClose}
-        className="absolute top-4 right-4 grid size-10 place-items-center rounded-full border border-[var(--line)] bg-paper text-ink hover:bg-teal-soft cursor-pointer"
+        className="absolute top-4 right-4 grid size-10 place-items-center rounded-full border border-[var(--line)] bg-paper text-ink hover:bg-coral-soft hover:text-coral cursor-pointer"
         aria-label="Close modal"
       >
         <X className="size-4" />
       </button>
 
-      {/* Provider Header */}
+      {/* Provider Identity */}
       <div className="flex items-start gap-3.5 pr-10">
         <div
-          className="grid size-14 shrink-0 place-items-center rounded-2xl font-display text-lg font-bold shadow-xs"
+          className="grid size-14 shrink-0 place-items-center rounded-2xl font-display text-lg font-extrabold"
           style={{
             backgroundColor: listing.avatarBg,
             color: listing.avatarText,
@@ -111,26 +119,22 @@ function OfferBookingCard({
         </div>
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <h3 className="font-display text-lg font-bold text-ink">
+            <h3 className="font-display text-lg font-extrabold text-ink">
               {lang === "ur" ? listing.providerNameUr : listing.providerName}
             </h3>
             {listing.cnicVerified ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-soft px-2 py-0.5 text-[11px] font-bold text-emerald">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-soft px-2.5 py-0.5 text-[11px] font-extrabold text-emerald">
                 <BadgeCheck className="size-3.5" />
                 {t("CNIC Verified", "تصدیق شدہ")}
               </span>
             ) : null}
           </div>
-          <p className="mt-0.5 text-xs font-medium text-muted">
+          <p className="mt-0.5 text-xs font-semibold text-muted">
             {pick(listing.personaTag)}
           </p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-muted">
-            <span className="inline-flex items-center gap-1 font-semibold text-ink">
-              <Star className="size-3.5 fill-amber text-amber" />
-              {listing.rating} ({listing.reviewsCount})
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-3.5 text-teal" />
+          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs font-semibold text-muted">
+            <span className="inline-flex items-center gap-1 text-teal">
+              <Clock className="size-3.5" />
               {pick(listing.etaOrSpeed)}
             </span>
             <span className="inline-flex items-center gap-1">
@@ -141,166 +145,168 @@ function OfferBookingCard({
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl bg-paper p-3.5">
-        <p className="text-sm font-bold text-ink">{pick(listing.title)}</p>
+      {/* Service Title */}
+      <div className="mt-4 rounded-2xl bg-paper/80 p-3.5">
+        <p className="font-display text-sm font-extrabold text-ink">
+          {pick(listing.title)}
+        </p>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           {pick(listing.summary)}
         </p>
       </div>
 
-      {/* Name Your Price Box */}
-      <div className="mt-5 rounded-2xl border border-[var(--line-strong)] bg-[#faf8f3] p-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-teal">
-            {t("Your Fair Offer Price", "آپ کی پیشکش (مناسب ریٹ)")}
-          </span>
-          <span className="text-xs text-muted">
-            {t("Listed from", "ابتدائی ریٹ")}:{" "}
-            <strong>{formatPkrAmount(listing.startingPrice, lang)}</strong>
-          </span>
-        </div>
-
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() =>
-              setOfferPkr((p) => Math.max(400, p - (p >= 2500 ? 250 : 100)))
-            }
-            className="grid size-12 place-items-center rounded-2xl border border-[var(--line-strong)] bg-white text-ink transition-transform active:scale-95 hover:border-teal cursor-pointer"
-            aria-label="Decrease offer"
-          >
-            <Minus className="size-5" />
-          </button>
-
-          <div className="flex-1 text-center">
-            <motion.p
-              key={offerPkr}
-              initial={{ scale: 0.94, opacity: 0.7 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="font-display text-3xl font-extrabold text-teal"
-            >
-              {formatPkrAmount(offerPkr, lang)}
-            </motion.p>
-            <p className="mt-0.5 text-[11px] font-medium text-muted">
-              {offerPkr >= listing.startingPrice
-                ? t(
-                    "High acceptance chance — instant lock",
-                    "فوری منظوری کا قوی امکان",
-                  )
-                : t(
-                    "Custom counter-offer — provider may negotiate",
-                    "کم ریٹ آفر — فراہم کنندہ بات چیت کر سکتا ہے",
-                  )}
-            </p>
+      {/* Verified Reviews & Star Rating Breakdown */}
+      <div className="mt-4 rounded-3xl border border-amber/30 bg-[#fffbeb] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="rounded-2xl bg-butter px-3.5 py-2 text-center">
+              <p className="font-display text-2xl font-extrabold text-[#7c4200]">
+                {listing.rating}
+              </p>
+              <p className="text-[11px] font-bold text-amber">★★★★★</p>
+            </div>
+            <div>
+              <p className="text-xs font-extrabold text-ink">
+                {listing.reviewsCount}{" "}
+                {t("Verified Customer Reviews", "تصدیق شدہ گاہکوں کے ریویوز")}
+              </p>
+              <p className="mt-0.5 text-[11px] font-semibold text-muted">
+                {listing.fiveStarPct}% {t("rated 5 stars", "نے 5 اسٹار دیے")} ·{" "}
+                {listing.completedJobs} {t("jobs completed", "مکمل کام")}
+              </p>
+            </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setOfferPkr((p) => p + (p >= 2500 ? 250 : 100))}
-            className="grid size-12 place-items-center rounded-2xl border border-[var(--line-strong)] bg-white text-ink transition-transform active:scale-95 hover:border-teal cursor-pointer"
-            aria-label="Increase offer"
-          >
-            <Plus className="size-5" />
-          </button>
         </div>
 
-        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-          {[-200, 0, 200, 500].map((delta) => {
-            const target = Math.max(500, listing.startingPrice + delta);
-            const active = offerPkr === target;
-            return (
+        <div className="mt-3 grid gap-2">
+          {listing.reviews.map((rev) => (
+            <div
+              key={rev.id}
+              className="rounded-2xl border border-amber/20 bg-white px-3.5 py-2.5"
+            >
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="inline-flex items-center gap-1 font-extrabold text-ink">
+                  <MessageSquareHeart className="size-3.5 text-coral" />
+                  {rev.author}
+                  <span className="font-medium text-muted">
+                    · {pick(rev.roleTag)}
+                  </span>
+                </span>
+                <span className="font-bold text-amber">
+                  {"★".repeat(rev.stars)} ·{" "}
+                  <span className="font-normal text-muted">
+                    {pick(rev.dateLabel)}
+                  </span>
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                “{pick(rev.comment)}”
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Booking Details to Continue */}
+      <div className="mt-4 grid gap-3.5">
+        <div>
+          <span className="block text-xs font-extrabold text-ink">
+            {t("When do you need this service?", "آپ کو سروس کب چاہیے؟")}
+          </span>
+          <div className="mt-1.5 grid grid-cols-3 gap-2">
+            {slotChoices.map((sc) => (
               <button
-                key={delta}
+                key={sc.id}
                 type="button"
-                onClick={() => setOfferPkr(target)}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer ${
-                  active
-                    ? "bg-teal text-white"
-                    : "border border-[var(--line)] bg-white text-muted hover:text-ink"
+                onClick={() => setSlot(sc.label)}
+                className={`min-h-10 rounded-xl border px-2 text-xs font-extrabold transition-all cursor-pointer ${
+                  slot === sc.label
+                    ? "border-teal bg-teal text-white"
+                    : "border-[var(--line-strong)] bg-[#fffdf9] text-ink hover:border-teal"
                 }`}
               >
-                {delta === 0
-                  ? t("Asking Price", "اصل ریٹ")
-                  : delta > 0
-                    ? `+${delta} (${t("Priority", "ترجیحی")})`
-                    : `${delta}`}
+                {sc.label}
               </button>
-            );
-          })}
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-extrabold text-ink">
+            {t(
+              "Short note or address (optional)",
+              "مختصر نوٹ یا پتہ (اختیاری)",
+            )}
+          </label>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {quickNotes.map((qn) => (
+              <button
+                key={qn}
+                type="button"
+                onClick={() => setNote(qn)}
+                className="rounded-full border border-[var(--line)] bg-paper px-3 py-1 text-xs font-semibold text-ink hover:border-teal cursor-pointer"
+              >
+                + {qn}
+              </button>
+            ))}
+          </div>
+          <input
+            type="text"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={t(
+              "Add your street/house or project link…",
+              "گھر کا پتہ یا کام کی تفصیل لکھیں…",
+            )}
+            className="mt-2 min-h-11 w-full rounded-2xl border border-[var(--line-strong)] bg-[#fffdf9] px-4 text-sm text-ink outline-none focus:border-teal"
+          />
+        </div>
+
+        <div>
+          <span className="block text-xs font-extrabold text-ink">
+            {t("Payment Method", "ادائیگی کا طریقہ")}
+          </span>
+          <div className="mt-1.5 grid grid-cols-4 gap-2">
+            {paymentOptions.map((pm) => (
+              <button
+                key={pm}
+                type="button"
+                onClick={() => setPayment(pm)}
+                className={`min-h-10 rounded-xl border text-xs font-extrabold transition-all cursor-pointer ${
+                  payment === pm
+                    ? "border-teal bg-teal text-white"
+                    : "border-[var(--line)] bg-[#fffdf9] text-muted hover:text-ink"
+                }`}
+              >
+                {pm === "Cash" ? t("Cash", "نقد") : pm}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Task Note + Quick Taps */}
-      <div className="mt-4">
-        <label className="block text-xs font-bold text-ink">
-          {t(
-            "Task details or address landmark (optional)",
-            "کام کی تفصیل یا قریبی نشانی (اختیاری)",
-          )}
-        </label>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {quickNotes.map((qn) => (
-            <button
-              key={qn}
-              type="button"
-              onClick={() => setNote(qn)}
-              className="rounded-full border border-[var(--line)] bg-paper px-3 py-1 text-xs font-medium text-ink hover:border-teal cursor-pointer"
-            >
-              + {qn}
-            </button>
-          ))}
+      {/* Continue Footer */}
+      <div className="mt-6 flex flex-col gap-3 border-t border-[var(--line)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-[11px] font-bold text-muted">
+            {pick(listing.priceUnit)}
+          </p>
+          <p className="font-display text-2xl font-extrabold text-teal">
+            {formatPkrAmount(listing.startingPrice, lang)}
+          </p>
+          <p className="inline-flex items-center gap-1 text-[11px] text-emerald font-semibold">
+            <ShieldCheck className="size-3.5" />
+            {t("Protected by 4-digit Safety PIN", "حفاظتی پن کوڈ سے محفوظ")}
+          </p>
         </div>
-        <input
-          type="text"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder={t(
-            "e.g. House 14-B near park, or share Google Drive link…",
-            "مثلاً مکان نمبر 14 پارک کے قریب، یا کام کی تفصیل لکھیں…",
-          )}
-          className="mt-2 min-h-11 w-full rounded-2xl border border-[var(--line-strong)] bg-white px-4 text-sm text-ink outline-none focus:border-teal"
-        />
-      </div>
 
-      {/* Payment Method */}
-      <div className="mt-4">
-        <span className="block text-xs font-bold text-ink">
-          {t("Payment Method", "ادائیگی کا طریقہ")}
-        </span>
-        <div className="mt-2 grid grid-cols-4 gap-2">
-          {paymentOptions.map((pm) => (
-            <button
-              key={pm}
-              type="button"
-              onClick={() => setPayment(pm)}
-              className={`min-h-10 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                payment === pm
-                  ? "border-teal bg-teal text-white"
-                  : "border-[var(--line)] bg-white text-muted hover:text-ink"
-              }`}
-            >
-              {pm === "Cash" ? t("Cash", "نقد") : pm}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Submit */}
-      <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="inline-flex items-center gap-1.5 text-xs text-muted">
-          <ShieldCheck className="size-4 shrink-0 text-emerald" />
-          {t(
-            "Pay only when work starts with your 4-digit Safety PIN.",
-            "حفاظتی پن کوڈ کی تصدیق کے بعد ادائیگی۔",
-          )}
-        </p>
         <MagneticButton
-          variant="primary"
-          className="w-full sm:w-auto"
-          onClick={() => onConfirm(listing, offerPkr, note, payment)}
+          variant="coral"
+          className="min-h-12 w-full px-6 sm:w-auto"
+          onClick={() => onConfirm(listing, slot, note, payment)}
         >
-          {t("Send Offer & Book", "آفر بھیجیں اور بک کریں")} ·{" "}
-          {formatPkrAmount(offerPkr, lang)}
+          {t("Continue & Book Service", "آگے بڑھیں اور بک کریں")}
+          <ArrowRight className="size-4" />
         </MagneticButton>
       </div>
     </motion.div>

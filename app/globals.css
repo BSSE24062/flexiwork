@@ -2,31 +2,37 @@
 
 :root {
   color-scheme: light;
-  --background: #faf8f3;
-  --foreground: #0d2427;
+  --background: #fffdf8;
+  --foreground: #132a2e;
   --surface: #ffffff;
-  --paper: #f2eee5;
-  --paper-strong: #e8e2d5;
-  --ink: #0d2427;
-  --muted: #51676a;
+  --paper: #f7f3ea;
+  --paper-strong: #ece5d5;
+  --ink: #132a2e;
+  --muted: #586f73;
   --teal: #16424a;
-  --teal-2: #1e5761;
-  --teal-soft: #e3eff1;
-  --volt: #c8f169;
-  --volt-soft: #eef9cf;
-  --volt-ink: #112e28;
-  --coral: #e3532d;
-  --coral-soft: #fdece7;
-  --emerald: #0d8a68;
-  --emerald-soft: #e2f6f0;
-  --amber: #d68813;
-  --amber-soft: #fef4e2;
-  --line: rgba(22, 66, 74, 0.13);
-  --line-strong: rgba(22, 66, 74, 0.24);
-  --glass: rgba(255, 255, 255, 0.84);
-  --shadow-sm: 0 4px 16px rgba(13, 36, 39, 0.05);
-  --shadow: 0 20px 52px rgba(22, 66, 74, 0.09);
-  --shadow-lg: 0 30px 80px rgba(13, 36, 39, 0.14);
+  --teal-2: #1f5963;
+  --teal-soft: #e3f3f5;
+  --volt: #ccf472;
+  --volt-soft: #effbd0;
+  --volt-ink: #15352d;
+  --coral: #ff6b4a;
+  --coral-soft: #ffede8;
+  --peach: #ffd9c7;
+  --butter: #fff3c4;
+  --amber: #f59e0b;
+  --amber-soft: #fef3c7;
+  --emerald: #109868;
+  --emerald-soft: #dff8ee;
+  --sky: #e3f2ff;
+  --lavender: #efeafe;
+  --berry: #fde8f3;
+  --line: rgba(22, 66, 74, 0.12);
+  --line-strong: rgba(22, 66, 74, 0.22);
+  --glass: rgba(255, 255, 255, 0.88);
+  --shadow-sm: 0 6px 20px rgba(22, 66, 74, 0.05);
+  --shadow-cute: 0 4px 0 rgba(22, 66, 74, 0.09), 0 14px 34px rgba(22, 66, 74, 0.07);
+  --shadow: 0 18px 46px rgba(22, 66, 74, 0.10);
+  --shadow-lg: 0 28px 72px rgba(19, 42, 46, 0.14);
 }
 
 @theme inline {
@@ -45,10 +51,15 @@
   --color-volt-ink: var(--volt-ink);
   --color-coral: var(--coral);
   --color-coral-soft: var(--coral-soft);
+  --color-peach: var(--peach);
+  --color-butter: var(--butter);
   --color-emerald: var(--emerald);
   --color-emerald-soft: var(--emerald-soft);
   --color-amber: var(--amber);
   --color-amber-soft: var(--amber-soft);
+  --color-sky: var(--sky);
+  --color-lavender: var(--lavender);
+  --color-berry: var(--berry);
   --color-line: var(--line);
   --font-sans: var(--font-plus-jakarta);
   --font-display: var(--font-outfit);
@@ -103,44 +114,47 @@ html[dir="rtl"] .font-display {
 }
 
 ::selection {
-  background: var(--volt);
+  background: var(--butter);
   color: var(--ink);
 }
 
-.topo-canvas {
+.cute-hero-canvas {
   background-image:
-    radial-gradient(circle at 14% 12%, rgba(200, 241, 105, 0.28), transparent 34%),
-    radial-gradient(circle at 86% 18%, rgba(22, 66, 74, 0.08), transparent 38%),
-    radial-gradient(circle at 1px 1px, rgba(22, 66, 74, 0.13) 1px, transparent 0);
-  background-size: 100% 100%, 100% 100%, 26px 26px;
+    radial-gradient(circle at 10% 16%, rgba(255, 217, 199, 0.55), transparent 34%),
+    radial-gradient(circle at 88% 14%, rgba(204, 244, 114, 0.42), transparent 32%),
+    radial-gradient(circle at 52% 88%, rgba(227, 242, 255, 0.55), transparent 38%),
+    radial-gradient(circle at 1.2px 1.2px, rgba(22, 66, 74, 0.10) 1.2px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
 }
 
-.paper-grid {
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(22, 66, 74, 0.14) 1px, transparent 0);
-  background-size: 24px 24px;
-}
-
-.card-elevated {
+.card-cute {
   background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-sm);
+  border: 2px solid rgba(22, 66, 74, 0.11);
+  box-shadow: var(--shadow-cute);
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 240ms ease;
+    border-color 220ms ease;
 }
 
-.card-elevated:hover {
-  box-shadow: var(--shadow);
-  border-color: var(--line-strong);
+.card-cute:hover {
+  transform: translateY(-3px);
+  border-color: rgba(22, 66, 74, 0.28);
+  box-shadow: 0 7px 0 rgba(22, 66, 74, 0.12), 0 22px 44px rgba(22, 66, 74, 0.10);
 }
 
-.glass {
-  background: var(--glass);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--line);
+.pill-tactile {
+  border: 1.5px solid rgba(22, 66, 74, 0.16);
+  box-shadow: 0 2px 0 rgba(22, 66, 74, 0.08);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.pill-tactile:hover {
+  transform: translateY(-1.5px);
+  border-color: var(--teal);
 }
 
 @keyframes pulse-ring {
@@ -171,14 +185,27 @@ html[dir="rtl"] .font-display {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-x 34s linear infinite;
+  animation: marquee-x 38s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-/* Custom subtle scrollbars in light mode */
+@keyframes float-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-bob {
+  animation: float-bob 3.6s ease-in-out infinite;
+}
+
 ::-webkit-scrollbar {
   width: 9px;
   height: 9px;
@@ -189,10 +216,10 @@ html[dir="rtl"] .font-display {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(22, 66, 74, 0.24);
+  background: rgba(22, 66, 74, 0.22);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(22, 66, 74, 0.42);
+  background: rgba(22, 66, 74, 0.4);
 }

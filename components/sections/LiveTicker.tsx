@@ -1,32 +1,57 @@
 "use client";
 
-import { BadgeCheck, Zap } from "lucide-react";
+import {
+  HeartHandshake,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Wallet,
+  Zap,
+} from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
-const tickerEvents = [
+const sliderHighlights = [
   {
-    en: "Ustad Tariq accepted urgent UPS repair in Johar Town · PKR 1,200 · 11m ETA",
-    ur: "استاد طارق نے جوہر ٹاؤن میں فوری یو پی ایس مرمت قبول کی · روپے 1,200 · 11 منٹ آمد",
+    icon: Zap,
+    pillBg: "#ffede8",
+    pillColor: "#e04f2e",
+    en: "Urgent Electrician, Plumber & AC Repair at your doorstep in 15 mins",
+    ur: "فوری الیکٹریشن، پلمبر اور اے سی مرمت — صرف 15 منٹ میں آپ کے دروازے پر",
   },
   {
-    en: "Zoya Siddiqui delivered Next.js checkout fix · PKR 4,500 settled via Raast",
-    ur: "زویا صدیقی نے ویب سائٹ بَگ فکس مکمل کیا · روپے 4,500 راست کے ذریعے ادا",
+    icon: Star,
+    pillBg: "#fff3c4",
+    pillColor: "#b45309",
+    en: "Pick with confidence — real verified reviews & ★ star ratings on every service",
+    ur: "مکمل اعتماد سے انتخاب کریں — ہر سروس پر اصلی ریویوز اور اسٹار ریٹنگز",
   },
   {
-    en: "Kamran Bashir booked for water motor & tap leak in Clifton · PKR 1,100",
-    ur: "کامران بشیر کلفٹن میں پانی کی موٹر مرمت کے لیے بک · روپے 1,100",
+    icon: Sparkles,
+    pillBg: "#efeafe",
+    pillColor: "#5b21b6",
+    en: "From Home Cleaning & Tutors to Programmers & Video Editors — all in one place",
+    ur: "گھر کی صفائی اور ٹیوٹر سے لے کر پروگرامر اور ویڈیو ایڈیٹر تک — سب ایک جگہ",
   },
   {
-    en: "Ayan Raza delivered 3 bilingual Reels for D2C brand · PKR 3,200",
-    ur: "عیان رضا نے اردو کیپشنز کے ساتھ 3 ریلز ڈلیور کیں · روپے 3,200",
+    icon: HeartHandshake,
+    pillBg: "#dff8ee",
+    pillColor: "#0d7a53",
+    en: "Made for Everyone — Students, Gen-Z, Seniors & Skilled Pros · English + اردو",
+    ur: "طلبہ، نوجوانوں، بزرگوں اور ہنرمندوں سب کے لیے آسان · انگلش + اردو",
   },
   {
-    en: "Shazia Bibi & Team completed 3-hour home deep clean in F-7 · 5.0★",
-    ur: "شازیہ بی بی اور ٹیم نے ایف-7 میں گھر کی مکمل صفائی کی · 5.0★ ریٹنگ",
+    icon: Wallet,
+    pillBg: "#effbd0",
+    pillColor: "#2d5a18",
+    en: "Got a skill? Post your service in 30 seconds & start earning right away!",
+    ur: "کوئی ہنر جانتے ہیں؟ 30 سیکنڈ میں اپنی سروس پوسٹ کریں اور کمانا شروع کریں!",
   },
   {
-    en: "Naveed Iqbal completed Inverter AC Jet Wash in DHA · PKR 1,800",
-    ur: "نوید اقبال نے ڈی ایچ اے میں انورٹر اے سی جیٹ سروس مکمل کی · روپے 1,800",
+    icon: ShieldCheck,
+    pillBg: "#e3f2ff",
+    pillColor: "#1d4ed8",
+    en: "100% CNIC Verified Profiles · Zero Hidden Fees · Raast, JazzCash, EasyPaisa & Cash",
+    ur: "شناختی کارڈ سے تصدیق شدہ پروفائلز · بغیر اضافی فیس · راست، جاز کیش اور نقد",
   },
 ];
 
@@ -36,23 +61,28 @@ export function LiveTicker() {
   return (
     <div
       dir="ltr"
-      className="overflow-hidden border-b border-[var(--line)] bg-teal py-2.5 text-white"
-      aria-label={t("Live marketplace activity", "مارکیٹ کی تازہ سرگرمیاں")}
+      className="overflow-hidden border-b border-[var(--line)] bg-gradient-to-r from-[#fff6ec] via-[#f4fbe1] to-[#edf6ff] py-2.5"
+      aria-label={t("Why everyone loves FlexiWork", "فلیکسی ورک کی خصوصیات")}
     >
-      <div className="animate-marquee flex items-center gap-8">
-        {[...tickerEvents, ...tickerEvents].map((ev, idx) => (
-          <span
-            key={idx}
-            dir={lang === "ur" ? "rtl" : "ltr"}
-            className="inline-flex shrink-0 items-center gap-2 text-xs font-medium text-white/90"
-          >
-            <span className="inline-flex items-center justify-center rounded-full bg-volt p-0.5 text-volt-ink">
-              <Zap className="size-3" />
+      <div className="animate-marquee flex items-center gap-4 px-2">
+        {[...sliderHighlights, ...sliderHighlights].map((item, idx) => {
+          const Icon = item.icon;
+          return (
+            <span
+              key={idx}
+              dir={lang === "ur" ? "rtl" : "ltr"}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--line)] bg-white/95 px-3.5 py-1 text-xs font-bold text-ink shadow-2xs"
+            >
+              <span
+                className="grid size-5 place-items-center rounded-full"
+                style={{ backgroundColor: item.pillBg, color: item.pillColor }}
+              >
+                <Icon className="size-3" />
+              </span>
+              <span>{pick(item)}</span>
             </span>
-            <span>{pick(ev)}</span>
-            <BadgeCheck className="size-3.5 text-volt" />
-          </span>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

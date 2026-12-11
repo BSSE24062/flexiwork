@@ -3,9 +3,9 @@
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
-  BriefcaseBusiness,
   Languages,
   Menu,
+  PlusCircle,
   Search,
   Type,
   Wallet,
@@ -33,11 +33,13 @@ export function SiteHeader() {
   const navItems = [
     {
       href: "/#marketplace",
-      label: t("Explore Services", "خدمات تلاش کریں"),
+      label: t("Search Services", "سروس تلاش کریں"),
+      onClick: () => setRoleMode("taker"),
     },
     {
-      href: "/#instant-request",
-      label: t("Name Your Price", "اپنا ریٹ دیں"),
+      href: "/#marketplace",
+      label: t("Post Your Service", "اپنی سروس لگائیں"),
+      onClick: () => setRoleMode("provider"),
     },
     {
       href: "/#for-everyone",
@@ -45,17 +47,17 @@ export function SiteHeader() {
     },
     {
       href: "/dashboard",
-      label: t("My Workspace", "میرا ڈیش بورڈ"),
+      label: t("My Workspace", "میرا اکاؤنٹ"),
     },
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[#faf8f3]/88 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[#fffdf8]/90 backdrop-blur-xl">
       <nav
         className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6"
         aria-label="Primary"
       >
-        {/* Transparent Brand Logo — zero background box */}
+        {/* Transparent Brand Logo */}
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2 focus:outline-none"
@@ -64,17 +66,18 @@ export function SiteHeader() {
           <BrandMark
             size={36}
             withWordmark
-            subtitle={t("Hire & Earn", "خدمت لیں · کمائیں")}
+            subtitle={t("Search · Rate · Earn", "تلاش · ریٹنگ · کمائی")}
           />
         </Link>
 
         {/* Primary Links */}
         <ul className="hidden items-center gap-6 xl:flex">
           {navItems.map((item) => (
-            <li key={item.href}>
+            <li key={item.label}>
               <Link
                 href={item.href}
-                className="text-sm font-semibold text-muted transition-colors hover:text-teal"
+                onClick={item.onClick}
+                className="text-sm font-bold text-muted transition-colors hover:text-coral"
               >
                 {item.label}
               </Link>
@@ -82,19 +85,19 @@ export function SiteHeader() {
           ))}
         </ul>
 
-        {/* Center/Right Controls: Dual-Role Switcher + Language + Easy Mode + Active Order */}
+        {/* Right Controls */}
         <div className="hidden items-center gap-2.5 md:flex">
-          {/* Dual-Role Switcher (Taker vs Provider) */}
+          {/* Cute Dual-Role Switcher */}
           <LayoutGroup id="header-role-switch">
             <div
-              className="inline-flex items-center rounded-full border border-[var(--line-strong)] bg-white p-1 shadow-2xs"
+              className="inline-flex items-center rounded-full border-1.5 border-[var(--line-strong)] bg-white p-1 shadow-2xs"
               role="group"
               aria-label={t("Switch account role", "اکاؤنٹ موڈ تبدیل کریں")}
             >
               <button
                 type="button"
                 onClick={() => setRoleMode("taker")}
-                className={`relative inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors cursor-pointer ${
+                className={`relative inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold transition-colors cursor-pointer ${
                   roleMode === "taker" ? "text-white" : "text-muted hover:text-ink"
                 }`}
               >
@@ -107,35 +110,30 @@ export function SiteHeader() {
                 ) : null}
                 <Search className="relative z-10 size-3.5" />
                 <span className="relative z-10">
-                  {t("Find Service", "خدمت لیں")}
+                  {t("Find Service", "سروس ڈھونڈیں")}
                 </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setRoleMode("provider")}
-                className={`relative inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors cursor-pointer ${
+                className={`relative inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold transition-colors cursor-pointer ${
                   roleMode === "provider"
-                    ? "text-volt-ink"
+                    ? "text-white"
                     : "text-muted hover:text-ink"
                 }`}
               >
                 {roleMode === "provider" ? (
                   <motion.span
                     layoutId={reduce ? undefined : "hdr-role-bg"}
-                    className="absolute inset-0 rounded-full bg-volt"
+                    className="absolute inset-0 rounded-full bg-coral"
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
                   />
                 ) : null}
-                <BriefcaseBusiness className="relative z-10 size-3.5" />
+                <PlusCircle className="relative z-10 size-3.5" />
                 <span className="relative z-10">
-                  {t("Provider Mode", "کمائیں")}
+                  {t("Post Service", "سروس لگائیں")}
                 </span>
-                <span
-                  className={`relative z-10 size-2 rounded-full ${
-                    profile.providerOnline ? "bg-emerald" : "bg-muted/40"
-                  }`}
-                />
               </button>
             </div>
           </LayoutGroup>
@@ -149,9 +147,9 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setLang("en")}
-              className={`min-h-8 rounded-full px-2.5 text-xs font-bold transition-colors cursor-pointer ${
+              className={`min-h-8 rounded-full px-2.5 text-xs font-extrabold transition-colors cursor-pointer ${
                 lang === "en"
-                  ? "bg-teal-soft text-teal"
+                  ? "bg-butter text-[#7c4200]"
                   : "text-muted hover:text-ink"
               }`}
             >
@@ -160,9 +158,9 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setLang("ur")}
-              className={`min-h-8 rounded-full px-2.5 text-xs font-bold transition-colors cursor-pointer ${
+              className={`min-h-8 rounded-full px-2.5 text-xs font-extrabold transition-colors cursor-pointer ${
                 lang === "ur"
-                  ? "bg-teal-soft text-teal"
+                  ? "bg-butter text-[#7c4200]"
                   : "text-muted hover:text-ink"
               }`}
             >
@@ -170,7 +168,7 @@ export function SiteHeader() {
             </button>
           </div>
 
-          {/* Senior / Non-Tech Friendly Big Text Toggle */}
+          {/* Senior / Easy Reading Toggle */}
           <button
             type="button"
             onClick={toggleEasyMode}
@@ -178,7 +176,7 @@ export function SiteHeader() {
               "Easy Reading Mode (larger text for comfort)",
               "آسان مطالعہ موڈ (بڑے حروف)",
             )}
-            className={`inline-flex min-h-10 items-center gap-1 rounded-full border px-3 text-xs font-bold transition-all cursor-pointer ${
+            className={`inline-flex min-h-10 items-center gap-1 rounded-full border px-3 text-xs font-extrabold transition-all cursor-pointer ${
               easyMode
                 ? "border-teal bg-teal text-white"
                 : "border-[var(--line-strong)] bg-white text-ink hover:border-teal"
@@ -188,37 +186,37 @@ export function SiteHeader() {
             <span>{easyMode ? t("A+ On", "بڑا خط") : "A+"}</span>
           </button>
 
-          {/* Live Order Pill OR Wallet Shortcut */}
+          {/* Active Booking OR Wallet */}
           {activeOrder ? (
             <button
               type="button"
               onClick={() => setOrderDrawerOpen(true)}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-coral px-3.5 text-xs font-bold text-white shadow-sm transition-transform hover:scale-[1.02] cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-coral px-3.5 text-xs font-extrabold text-white shadow-sm transition-transform hover:scale-[1.02] cursor-pointer"
             >
               <span className="relative flex size-2">
                 <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-white" />
                 <span className="relative inline-flex size-2 rounded-full bg-white" />
               </span>
               <Activity className="size-3.5" />
-              <span>{t("Live Order", "جاری آرڈر")}</span>
+              <span>{t("My Booking", "میری بکنگ")}</span>
             </button>
           ) : (
             <Link
               href="/dashboard"
-              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--line-strong)] bg-white px-3.5 text-xs font-bold text-ink transition-colors hover:border-teal hover:bg-teal-soft/40"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--line-strong)] bg-white px-3.5 text-xs font-extrabold text-ink transition-colors hover:border-teal hover:bg-butter/50"
             >
-              <Wallet className="size-3.5 text-teal" />
+              <Wallet className="size-3.5 text-coral" />
               <span>{formatPkrAmount(profile.earnedPkr, lang)}</span>
             </Link>
           )}
         </div>
 
-        {/* Mobile quick controls */}
+        {/* Mobile Controls */}
         <div className="flex items-center gap-1.5 md:hidden">
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "ur" : "en")}
-            className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[var(--line-strong)] bg-white px-3 text-xs font-bold text-teal"
+            className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[var(--line-strong)] bg-butter px-3 text-xs font-extrabold text-[#7c4200]"
             aria-label="Toggle English or Urdu"
           >
             <Languages className="size-3.5" />
@@ -229,10 +227,10 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setOrderDrawerOpen(true)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-coral px-3 text-xs font-bold text-white"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-coral px-3 text-xs font-extrabold text-white"
             >
               <Activity className="size-3.5" />
-              {t("Order", "آرڈر")}
+              {t("Booking", "بکنگ")}
             </button>
           ) : null}
 
@@ -264,13 +262,13 @@ export function SiteHeader() {
                   setRoleMode("taker");
                   setOpen(false);
                 }}
-                className={`min-h-11 rounded-2xl px-3 text-xs font-bold ${
+                className={`min-h-11 rounded-2xl px-3 text-xs font-extrabold ${
                   roleMode === "taker"
                     ? "bg-teal text-white"
                     : "border border-[var(--line)] text-ink"
                 }`}
               >
-                {t("Find Service (Taker)", "خدمت لیں (کسٹمر)")}
+                🔍 {t("Find Service", "سروس تلاش کریں")}
               </button>
               <button
                 type="button"
@@ -278,23 +276,26 @@ export function SiteHeader() {
                   setRoleMode("provider");
                   setOpen(false);
                 }}
-                className={`min-h-11 rounded-2xl px-3 text-xs font-bold ${
+                className={`min-h-11 rounded-2xl px-3 text-xs font-extrabold ${
                   roleMode === "provider"
-                    ? "bg-volt text-volt-ink"
+                    ? "bg-coral text-white"
                     : "border border-[var(--line)] text-ink"
                 }`}
               >
-                {t("Earn Money (Provider)", "کمائیں (فراہم کنندہ)")}
+                ✨ {t("Post Service", "اپنی سروس لگائیں")}
               </button>
             </div>
 
             <ul className="mt-3 grid gap-1">
               {navItems.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink hover:bg-paper"
-                    onClick={() => setOpen(false)}
+                    className="flex min-h-11 items-center rounded-xl px-3 text-sm font-bold text-ink hover:bg-paper"
+                    onClick={() => {
+                      link.onClick?.();
+                      setOpen(false);
+                    }}
                   >
                     {link.label}
                   </Link>
@@ -306,18 +307,18 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={toggleEasyMode}
-                className={`min-h-10 rounded-full border px-3.5 text-xs font-bold ${
+                className={`min-h-10 rounded-full border px-3.5 text-xs font-extrabold ${
                   easyMode
                     ? "border-teal bg-teal text-white"
                     : "border-[var(--line-strong)] text-ink"
                 }`}
               >
-                {t("A+ Large Text Mode", "بڑے حروف والا موڈ")}
+                {t("A+ Large Text", "بڑے حروف والا موڈ")}
               </button>
               <Link
                 href="/dashboard"
                 onClick={() => setOpen(false)}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-teal-soft px-3.5 text-xs font-bold text-teal"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-butter px-3.5 text-xs font-extrabold text-[#7c4200]"
               >
                 <Wallet className="size-3.5" />
                 {formatPkrAmount(profile.earnedPkr, lang)}
