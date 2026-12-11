@@ -1,32 +1,49 @@
 import Image from "next/image";
 
 export function BrandMark({
-  size = 36,
+  size = 34,
   withWordmark = false,
-  inverted = false,
+  subtitle,
+  light = false,
 }: {
   size?: number;
   withWordmark?: boolean;
-  inverted?: boolean;
+  subtitle?: string;
+  light?: boolean;
 }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center gap-2.5 select-none">
       <span
-        className={`relative overflow-hidden rounded-xl ring-1 ring-[var(--line)] ${inverted ? "bg-white" : "bg-[var(--paper)]"}`}
+        className="relative inline-flex shrink-0 items-center justify-center"
         style={{ width: size, height: size }}
       >
         <Image
-          src="/logo.png"
-          alt=""
-          fill
-          sizes={`${size}px`}
-          className="object-cover"
+          src="/logo-mark.png"
+          alt="FlexiWork"
+          width={size}
+          height={size}
+          className={`h-full w-full object-contain ${light ? "brightness-0 invert" : ""}`}
           priority
         />
       </span>
       {withWordmark ? (
-        <span className="font-display text-[1.05rem] font-semibold tracking-tight">
-          FlexiWork
+        <span className="flex flex-col leading-none">
+          <span
+            className={`font-display text-[1.2rem] font-bold tracking-tight ${
+              light ? "text-white" : "text-teal"
+            }`}
+          >
+            FlexiWork
+          </span>
+          {subtitle ? (
+            <span
+              className={`mt-0.5 text-[10px] font-semibold tracking-wide ${
+                light ? "text-white/75" : "text-muted"
+              }`}
+            >
+              {subtitle}
+            </span>
+          ) : null}
         </span>
       ) : null}
     </span>

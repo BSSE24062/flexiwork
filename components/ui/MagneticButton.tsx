@@ -9,18 +9,24 @@ type Props = {
   href?: string;
   children: ReactNode;
   onClick?: () => void;
-  variant?: "primary" | "ghost" | "soft";
+  variant?: "primary" | "volt" | "ghost" | "soft" | "coral";
   className?: string;
   type?: "button" | "submit";
   ariaLabel?: string;
+  disabled?: boolean;
 };
 
 const styles = {
   primary:
-    "bg-teal text-white shadow-[var(--shadow)] hover:bg-teal-2",
+    "bg-teal text-white shadow-[var(--shadow-sm)] hover:bg-teal-2 hover:shadow-[var(--shadow)]",
+  volt:
+    "bg-volt text-volt-ink shadow-[var(--shadow-sm)] hover:brightness-97 hover:shadow-[var(--shadow)]",
   ghost:
-    "border border-[var(--line)] bg-transparent text-ink hover:bg-teal-soft",
-  soft: "bg-teal-soft text-teal hover:bg-teal hover:text-white",
+    "border border-[var(--line-strong)] bg-white/80 text-ink hover:border-teal hover:bg-teal-soft/50",
+  soft:
+    "bg-teal-soft text-teal hover:bg-teal hover:text-white",
+  coral:
+    "bg-coral text-white shadow-[var(--shadow-sm)] hover:brightness-95",
 };
 
 export function MagneticButton({
@@ -31,15 +37,16 @@ export function MagneticButton({
   className = "",
   type = "button",
   ariaLabel,
+  disabled = false,
 }: Props) {
   const reduce = useReducedMotion();
-  const cls = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold tracking-tight transition-colors ${styles[variant]} ${className}`;
+  const cls = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold tracking-tight transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none ${styles[variant]} ${className}`;
 
   const inner = (
     <motion.span
-      className="inline-flex items-center gap-2"
-      whileHover={reduce ? undefined : { y: -1 }}
-      whileTap={reduce ? undefined : { scale: 0.98 }}
+      className="inline-flex items-center justify-center gap-2"
+      whileHover={reduce || disabled ? undefined : { y: -1.5 }}
+      whileTap={reduce || disabled ? undefined : { scale: 0.97 }}
       transition={springSoft}
     >
       {children}
@@ -55,7 +62,13 @@ export function MagneticButton({
   }
 
   return (
-    <button type={type} className={cls} onClick={onClick} aria-label={ariaLabel}>
+    <button
+      type={type}
+      className={cls}
+      onClick={onClick}
+      aria-label={ariaLabel}
+      disabled={disabled}
+    >
       {inner}
     </button>
   );

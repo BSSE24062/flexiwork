@@ -2,11 +2,12 @@ export const SITE_URL = "https://flexiwork.pk";
 
 export const site = {
   name: "FlexiWork",
-  tagline: "Syncing Skills with Shifts in Real Time",
-  punchline: "Shift Happens. We've Got You Covered",
+  tagline: "Every Service, One Tap Away — Hire Pros or Earn on Your Terms",
+  taglineUr: "ہر کام، ایک کلک کی دوری پر — ماہر بلائیں یا خود کمائیں",
+  punchline: "On-Demand Local Pros & Digital Talent",
   description:
-    "FlexiWork connects Pakistani SMEs with verified, skilled workers for 4–8 hour shifts in under 30 minutes — AI-KYC, fair booking, QR check-in, and Raast payouts in one app.",
-  email: "hello@flexiwork.pk",
-  phone: "+92 300 000 0000",
+    "Need an urgent electrician, plumber, cleaner, programmer, or video editor? Browse verified pros, set your own price, and switch between hiring and earning with one unified FlexiWork account in English and Urdu.",
+  email: "support@flexiwork.pk",
+  phone: "+92 304 111 3539",
   canonical: SITE_URL,
 } as const;

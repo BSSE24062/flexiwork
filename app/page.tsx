@@ -1,29 +1,29 @@
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { Comparison } from "@/components/sections/Comparison";
+import { ForEveryoneSection } from "@/components/sections/ForEveryoneSection";
 import { Hero } from "@/components/sections/Hero";
-import { MarketExplorer } from "@/components/sections/MarketExplorer";
-import { PrototypeSection } from "@/components/sections/PrototypeSection";
-import { Waitlist } from "@/components/sections/Waitlist";
+import { JoinCommunitySection } from "@/components/sections/JoinCommunitySection";
+import { LiveTicker } from "@/components/sections/LiveTicker";
+import { MarketplaceHub } from "@/components/sections/MarketplaceHub";
 import { createMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
 export const metadata = createMetadata({
-  title: `${site.name} | ${site.tagline}`,
+  title: `${site.name} — ${site.punchline}`,
   description: site.description,
   path: "/",
 });
 
-export default function Home() {
+export default function HomePage() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <LiveTicker />
+      <main className="flex-1">
         <Hero />
-        <PrototypeSection />
-        <Comparison />
-        <MarketExplorer />
-        <Waitlist />
+        <MarketplaceHub />
+        <ForEveryoneSection />
+        <JoinCommunitySection />
       </main>
       <SiteFooter />
     </>

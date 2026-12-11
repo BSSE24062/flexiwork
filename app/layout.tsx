@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
+import { AppProviders } from "@/components/layout/AppProviders";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL, site } from "@/lib/site";
 import "./globals.css";
@@ -17,16 +18,19 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${site.name} | ${site.tagline}`,
+    default: `${site.name} — ${site.punchline}`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
   applicationName: site.name,
   keywords: [
     "FlexiWork",
-    "gig work Pakistan",
-    "shift staffing",
-    "AI KYC",
+    "urgent electrician Pakistan",
+    "plumber near me",
+    "home cleaning",
+    "hire programmer",
+    "video editor",
+    "on-demand services Pakistan",
     "Raast payouts",
     "Lahore",
     "Karachi",
@@ -37,29 +41,34 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    title: `${site.name} | ${site.tagline}`,
+    title: `${site.name} — ${site.punchline}`,
     description: site.description,
     siteName: site.name,
     locale: "en_PK",
-    images: [{ url: "/logo.png", width: 1200, height: 1200, alt: "FlexiWork logo" }],
+    images: [
+      {
+        url: "/logo.png",
+        width: 1200,
+        height: 1200,
+        alt: "FlexiWork",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} | ${site.tagline}`,
+    title: `${site.name} — ${site.punchline}`,
     description: site.description,
     images: ["/logo.png"],
   },
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: "/logo-mark.png",
+    apple: "/logo-mark.png",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f1ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e4a48" },
-  ],
+  themeColor: "#faf8f3",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
@@ -68,17 +77,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-PK"
+      dir="ltr"
       className={`${plusJakarta.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{var t=localStorage.getItem('fw-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}",
-          }}
-        />
         <JsonLd />
-        {children}
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

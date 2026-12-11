@@ -29,7 +29,7 @@ export function createMetadata({
           url: `${SITE_URL}/logo.png`,
           width: 1200,
           height: 1200,
-          alt: "FlexiWork — Syncing Skills with Shifts in Real Time",
+          alt: "FlexiWork — On-Demand Local Pros & Digital Services",
         },
       ],
     },

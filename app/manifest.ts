@@ -2,17 +2,17 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "FlexiWork",
+    name: "FlexiWork — Hire Pros & Earn on Your Terms",
     short_name: "FlexiWork",
     description:
-      "Syncing skills with shifts in real time. Match verified workers to 4–8 hour shifts in under 30 minutes.",
+      "Need an urgent electrician, plumber, cleaner, programmer, or video editor? Browse pros, name your price, and switch between Service Taker and Service Provider.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f4f1ea",
-    theme_color: "#0e4a48",
+    background_color: "#faf8f3",
+    theme_color: "#16424a",
     icons: [
       {
-        src: "/logo.png",
+        src: "/logo-mark.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "any",

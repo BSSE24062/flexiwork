@@ -1,0 +1,297 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  CheckCircle2,
+  KeyRound,
+  Send,
+  ShieldCheck,
+  Star,
+  X,
+} from "lucide-react";
+import { FormEvent, useState } from "react";
+import { MagneticButton } from "@/components/ui/MagneticButton";
+import { useI18n } from "@/lib/i18n";
+import { formatPkrAmount } from "@/lib/marketplace-data";
+import { useMarketplace, type OrderStage } from "@/lib/marketplace-store";
+
+const stageOrder: OrderStage[] = ["matched", "enroute", "working", "completed"];
+
+export function ActiveOrderDrawer() {
+  const {
+    activeOrder,
+    orderDrawerOpen,
+    setOrderDrawerOpen,
+    advanceOrderStage,
+    sendOrderMessage,
+    completeAndRateOrder,
+  } = useMarketplace();
+  const { lang, t, pick } = useI18n();
+  const [msg, setMsg] = useState("");
+  const [stars, setStars] = useState(5);
+
+  if (!activeOrder) return null;
+
+  const currentIdx = stageOrder.indexOf(activeOrder.stage);
+
+  const stageLabels: { id: OrderStage; label: string }[] = [
+    { id: "matched", label: t("Matched", "کنفرم") },
+    { id: "enroute", label: t("On the Way", "راستے میں") },
+    { id: "working", label: t("In Progress", "کام جاری") },
+    { id: "completed", label: t("Completed", "مکمل") },
+  ];
+
+  const quickReplies = [
+    t("I'm ready — sharing exact pin", "میں تیار ہوں — لوکیشن بھیج رہا ہوں"),
+    t("Call me when at the gate", "گیٹ پر پہنچ کر کال کر لیں"),
+    t("How many minutes away?", "کتنے منٹ میں پہنچیں گے؟"),
+  ];
+
+  function handleSend(e: FormEvent) {
+    e.preventDefault();
+    if (!msg.trim()) return;
+    sendOrderMessage(msg);
+    setMsg("");
+  }
+
+  return (
+    <AnimatePresence>
+      {orderDrawerOpen ? (
+        <div
+          className="fixed inset-0 z-[75] flex justify-end bg-ink/35 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("Active Order Tracker", "جاری آرڈر ٹریکر")}
+        >
+          <motion.aside
+            initial={{ x: lang === "ur" ? "-100%" : "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: lang === "ur" ? "-100%" : "100%" }}
+            transition={{ type: "spring", stiffness: 360, damping: 34 }}
+            className="flex h-full w-full max-w-lg flex-col border-l border-[var(--line)] bg-white shadow-[var(--shadow-lg)]"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-[var(--line)] bg-paper px-5 py-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-soft px-2.5 py-0.5 text-[11px] font-bold text-emerald">
+                    <span className="size-1.5 rounded-full bg-emerald" />
+                    {activeOrder.id}
+                  </span>
+                  <span className="text-xs font-semibold text-muted">
+                    {activeOrder.roleWhenBooked === "provider"
+                      ? t("Earning as Provider", "بطور فراہم کنندہ کام")
+                      : t("Hiring as Service Taker", "بطور کسٹمر بکنگ")}
+                  </span>
+                </div>
+                <h3 className="mt-1 font-display text-lg font-bold text-ink">
+                  {lang === "ur"
+                    ? activeOrder.counterpartNameUr
+                    : activeOrder.counterpartName}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setOrderDrawerOpen(false)}
+                className="grid size-10 place-items-center rounded-full border border-[var(--line-strong)] bg-white text-ink hover:bg-teal-soft cursor-pointer"
+                aria-label="Close tracker"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto p-5">
+              {/* Summary & Safety PIN */}
+              <div className="rounded-2xl border border-[var(--line)] bg-[#faf8f3] p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-ink">
+                      {pick(activeOrder.title)}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      {pick(activeOrder.etaOrSpeed)} · {activeOrder.paymentMethod}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-display text-lg font-extrabold text-teal">
+                      {formatPkrAmount(activeOrder.agreedPkr, lang)}
+                    </p>
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-volt px-2 py-0.5 text-[11px] font-bold text-volt-ink">
+                      <KeyRound className="size-3" /> PIN {activeOrder.pinCode}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Progress Stepper */}
+                <div className="mt-5 grid grid-cols-4 gap-2">
+                  {stageLabels.map((s, idx) => {
+                    const done = idx <= currentIdx;
+                    return (
+                      <div key={s.id} className="text-center">
+                        <div
+                          className={`mx-auto h-2 rounded-full transition-colors ${
+                            done ? "bg-teal" : "bg-[var(--line)]"
+                          }`}
+                        />
+                        <p
+                          className={`mt-1.5 text-[11px] font-bold ${
+                            done ? "text-teal" : "text-muted"
+                          }`}
+                        >
+                          {s.label}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {activeOrder.stage !== "completed" ? (
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--line)] pt-3">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                      <ShieldCheck className="size-4 text-emerald" />
+                      {t("Live status control", "لائیو اسٹیٹس اپ ڈیٹ")}
+                    </span>
+                    <MagneticButton
+                      variant="soft"
+                      className="min-h-9 px-3.5 text-xs"
+                      onClick={advanceOrderStage}
+                    >
+                      {activeOrder.stage === "matched"
+                        ? t("Mark On the Way →", "روانگی مارک کریں ←")
+                        : activeOrder.stage === "enroute"
+                          ? t("Verify PIN & Start Work →", "پن تصدیق اور کام شروع ←")
+                          : t("Mark Work Complete →", "کام مکمل مارک کریں ←")}
+                    </MagneticButton>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Rating & Completion Card */}
+              {activeOrder.stage === "completed" ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="mt-4 rounded-2xl border border-teal/30 bg-teal p-5 text-white"
+                >
+                  <div className="flex items-center gap-2 text-volt">
+                    <CheckCircle2 className="size-5" />
+                    <span className="text-xs font-bold uppercase tracking-wider">
+                      {t("Work Completed", "کام کامیابی سے مکمل")}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 font-display text-lg font-bold">
+                    {t(
+                      "Rate your experience & close order",
+                      "اپنا تجربہ ریٹ کریں اور آرڈر مکمل کریں",
+                    )}
+                  </p>
+                  <div className="mt-3 flex items-center gap-2">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setStars(n)}
+                        className="p-1 transition-transform hover:scale-110 cursor-pointer"
+                        aria-label={`Rate ${n} stars`}
+                      >
+                        <Star
+                          className={`size-7 ${
+                            n <= stars
+                              ? "fill-volt text-volt"
+                              : "text-white/35"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                  <MagneticButton
+                    variant="volt"
+                    className="mt-4 w-full"
+                    onClick={() => completeAndRateOrder(stars)}
+                  >
+                    {activeOrder.roleWhenBooked === "provider"
+                      ? t(
+                          `Collect ${formatPkrAmount(activeOrder.agreedPkr, lang)} into Wallet`,
+                          `${formatPkrAmount(activeOrder.agreedPkr, lang)} والٹ میں وصول کریں`,
+                        )
+                      : t(
+                          "Submit Review & Finish",
+                          "ریویو جمع کریں اور مکمل کریں",
+                        )}
+                  </MagneticButton>
+                </motion.div>
+              ) : null}
+
+              {/* Live Chat Thread */}
+              <div className="mt-5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-muted">
+                  {t("Direct Chat", "براہِ راست بات چیت")}
+                </h4>
+                <div className="mt-2.5 grid gap-2.5">
+                  {activeOrder.messages.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`rounded-2xl px-3.5 py-2.5 text-sm ${
+                        m.sender === "me"
+                          ? "ml-auto max-w-[85%] bg-teal text-white"
+                          : m.sender === "system"
+                            ? "border border-dashed border-[var(--line-strong)] bg-paper text-xs font-medium text-muted"
+                            : "mr-auto max-w-[85%] border border-[var(--line)] bg-[#faf8f3] text-ink"
+                      }`}
+                    >
+                      <p className="leading-snug">{m.text}</p>
+                      <span
+                        className={`mt-1 block text-[10px] ${
+                          m.sender === "me" ? "text-white/70" : "text-muted"
+                        }`}
+                      >
+                        {m.time}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Chat Input Footer */}
+            <div className="border-t border-[var(--line)] bg-paper p-3.5">
+              <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1">
+                {quickReplies.map((qr) => (
+                  <button
+                    key={qr}
+                    type="button"
+                    onClick={() => sendOrderMessage(qr)}
+                    className="shrink-0 rounded-full border border-[var(--line-strong)] bg-white px-3 py-1 text-xs font-medium text-ink hover:border-teal cursor-pointer"
+                  >
+                    {qr}
+                  </button>
+                ))}
+              </div>
+              <form onSubmit={handleSend} className="flex gap-2">
+                <input
+                  type="text"
+                  value={msg}
+                  onChange={(e) => setMsg(e.target.value)}
+                  placeholder={t(
+                    "Write a message in English or Urdu…",
+                    "یہاں پیغام لکھیں…",
+                  )}
+                  className="min-h-11 flex-1 rounded-full border border-[var(--line-strong)] bg-white px-4 text-sm text-ink outline-none focus:border-teal"
+                />
+                <button
+                  type="submit"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-teal text-white hover:bg-teal-2 cursor-pointer"
+                  aria-label="Send message"
+                >
+                  <Send className="size-4" />
+                </button>
+              </form>
+            </div>
+          </motion.aside>
+        </div>
+      ) : null}
+    </AnimatePresence>
+  );
+}
