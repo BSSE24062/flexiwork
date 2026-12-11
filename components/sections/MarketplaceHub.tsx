@@ -38,7 +38,6 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
   const {
     roleMode,
     setRoleMode,
-    profile,
     listings,
     myPostedListings,
     searchQuery,
@@ -59,7 +58,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
   const [urgentOnly, setUrgentOnly] = useState(false);
 
   // Provider Direct Service Posting State
-  const [newName, setNewName] = useState(profile.name);
+  const [newName, setNewName] = useState("");
   const [newCat, setNewCat] = useState<Exclude<CategoryId, "all">>("electrician");
   const [newDelivery, setNewDelivery] = useState<DeliveryKind>("onsite");
   const [newUrgent, setNewUrgent] = useState(true);
@@ -153,6 +152,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
       startingPrice: Math.max(300, Number(newPrice) || 1000),
       skillsCsv: newSkills,
     });
+    setNewName("");
     setNewTitle("");
     setNewSummary("");
     setNewSkills("");
@@ -784,7 +784,8 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                       required
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
-                      className="mt-1.5 min-h-11 w-full rounded-2xl border border-[var(--line-strong)] bg-[#fffdf9] px-3.5 text-sm font-semibold text-ink outline-none focus:border-teal"
+                      placeholder={t("Enter your name", "اپنا نام درج کریں")}
+                      className="mt-1.5 min-h-11 w-full rounded-2xl border border-[var(--line-strong)] bg-[#fffdf9] px-3.5 text-sm font-semibold text-ink placeholder:font-normal placeholder:text-muted outline-none focus:border-teal"
                     />
                   </label>
 

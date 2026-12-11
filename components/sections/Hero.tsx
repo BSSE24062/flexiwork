@@ -36,7 +36,6 @@ export function Hero() {
   const {
     roleMode,
     setRoleMode,
-    profile,
     listings,
     searchQuery,
     setSearchQuery,
@@ -46,7 +45,7 @@ export function Hero() {
     publishMyService,
   } = useMarketplace();
 
-  const [provName, setProvName] = useState(profile.name);
+  const [provName, setProvName] = useState("");
   const [provCat, setProvCat] = useState<Exclude<CategoryId, "all">>("electrician");
   const [provDelivery, setProvDelivery] = useState<DeliveryKind>("onsite");
   const [provCity, setProvCity] = useState("Lahore");
@@ -104,6 +103,7 @@ export function Hero() {
         ),
       startingPrice: Math.max(300, Number(provPrice) || 1000),
     });
+    setProvName("");
     setProvTitle("");
     setProvSummary("");
     setJustPostedId(created.id);
@@ -438,7 +438,8 @@ export function Hero() {
                         required
                         value={provName}
                         onChange={(e) => setProvName(e.target.value)}
-                        className="mt-1 min-h-10 w-full rounded-xl border border-[var(--line-strong)] bg-[#fffdf9] px-3 text-xs font-semibold text-ink outline-none focus:border-teal"
+                        placeholder={t("Enter your name", "اپنا نام درج کریں")}
+                        className="mt-1 min-h-10 w-full rounded-xl border border-[var(--line-strong)] bg-[#fffdf9] px-3 text-xs font-semibold text-ink placeholder:font-normal placeholder:text-muted outline-none focus:border-teal"
                       />
                     </label>
 

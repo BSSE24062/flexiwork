@@ -60,10 +60,6 @@ export const metadata: Metadata = {
     description: site.description,
     images: ["/logo.png"],
   },
-  icons: {
-    icon: "/logo-mark.png",
-    apple: "/logo-mark.png",
-  },
 };
 
 export const viewport: Viewport = {
