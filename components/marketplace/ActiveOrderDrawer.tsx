@@ -72,7 +72,7 @@ export function ActiveOrderDrawer() {
             className="flex h-full w-full max-w-lg flex-col border-l border-[var(--line)] bg-white shadow-[var(--shadow-lg)]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[var(--line)] bg-[#fff9f2] px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[var(--line)] bg-paper px-5 py-4">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-soft px-2.5 py-0.5 text-[11px] font-extrabold text-emerald">
@@ -117,7 +117,7 @@ export function ActiveOrderDrawer() {
                     <p className="font-display text-lg font-extrabold text-teal">
                       {formatPkrAmount(activeOrder.agreedPkr, lang)}
                     </p>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-butter px-2.5 py-0.5 text-[11px] font-extrabold text-[#7c4200]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2.5 py-0.5 text-[11px] font-extrabold text-teal">
                       <KeyRound className="size-3" /> PIN {activeOrder.pinCode}
                     </span>
                   </div>
@@ -131,7 +131,7 @@ export function ActiveOrderDrawer() {
                       <div key={s.id} className="text-center">
                         <div
                           className={`mx-auto h-2.5 rounded-full transition-colors ${
-                            done ? "bg-coral" : "bg-[var(--line)]"
+                            done ? "bg-teal" : "bg-[var(--line)]"
                           }`}
                         />
                         <p
@@ -172,7 +172,7 @@ export function ActiveOrderDrawer() {
                 <motion.div
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="mt-4 rounded-3xl border-2 border-amber/35 bg-butter/70 p-5"
+                  className="mt-4 rounded-3xl border-2 border-teal/25 bg-teal-soft/65 p-5"
                 >
                   <div className="flex items-center gap-2 text-emerald">
                     <CheckCircle2 className="size-5" />
@@ -198,7 +198,7 @@ export function ActiveOrderDrawer() {
                         <Star
                           className={`size-8 ${
                             n <= stars
-                              ? "fill-amber text-amber"
+                              ? "fill-emerald text-emerald"
                               : "text-ink/20"
                           }`}
                         />
@@ -213,7 +213,7 @@ export function ActiveOrderDrawer() {
                       "Write a quick review (appears live on their card!)…",
                       "اپنا مختصر ریویو لکھیں (جو ان کے کارڈ پر نظر آئے گا)…",
                     )}
-                    className="mt-3 min-h-11 w-full rounded-2xl border border-amber/30 bg-white px-3.5 text-xs font-medium text-ink outline-none focus:border-teal"
+                    className="mt-3 min-h-11 w-full rounded-2xl border border-teal/25 bg-white px-3.5 text-xs font-medium text-ink outline-none focus:border-teal"
                   />
                   <MagneticButton
                     variant="coral"
@@ -286,7 +286,7 @@ export function ActiveOrderDrawer() {
                 />
                 <button
                   type="submit"
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-coral text-white hover:brightness-95 cursor-pointer"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-teal text-white hover:bg-teal-2 cursor-pointer"
                   aria-label="Send message"
                 >
                   <Send className="size-4" />

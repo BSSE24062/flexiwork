@@ -156,14 +156,14 @@ function ServiceSelectionCard({
       </div>
 
       {/* Verified Reviews & Star Rating Breakdown */}
-      <div className="mt-4 rounded-3xl border border-amber/30 bg-[#fffbeb] p-4">
+      <div className="mt-4 rounded-3xl border border-teal/20 bg-teal-soft/45 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="rounded-2xl bg-butter px-3.5 py-2 text-center">
-              <p className="font-display text-2xl font-extrabold text-[#7c4200]">
+            <div className="rounded-2xl bg-teal px-3.5 py-2 text-center text-white">
+              <p className="font-display text-2xl font-extrabold">
                 {listing.rating}
               </p>
-              <p className="text-[11px] font-bold text-amber">★★★★★</p>
+              <p className="text-[11px] font-bold text-emerald-soft">★★★★★</p>
             </div>
             <div>
               <p className="text-xs font-extrabold text-ink">
@@ -182,17 +182,17 @@ function ServiceSelectionCard({
           {listing.reviews.map((rev) => (
             <div
               key={rev.id}
-              className="rounded-2xl border border-amber/20 bg-white px-3.5 py-2.5"
+              className="rounded-2xl border border-teal/15 bg-white px-3.5 py-2.5"
             >
               <div className="flex items-center justify-between text-[11px]">
                 <span className="inline-flex items-center gap-1 font-extrabold text-ink">
-                  <MessageSquareHeart className="size-3.5 text-coral" />
+                  <MessageSquareHeart className="size-3.5 text-emerald" />
                   {rev.author}
                   <span className="font-medium text-muted">
                     · {pick(rev.roleTag)}
                   </span>
                 </span>
-                <span className="font-bold text-amber">
+                <span className="font-bold text-emerald">
                   {"★".repeat(rev.stars)} ·{" "}
                   <span className="font-normal text-muted">
                     {pick(rev.dateLabel)}

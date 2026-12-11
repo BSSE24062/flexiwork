@@ -440,8 +440,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
         providerNameUr:
           cleanName === curProfile.name ? curProfile.nameUr : cleanName,
         initials,
-        avatarBg: catMeta?.bgTint ?? "#effbd0",
-        avatarText: catMeta?.accent ?? "#15352d",
+        avatarBg: catMeta?.bgTint ?? "#e3f1ef",
+        avatarText: catMeta?.accent ?? "#16424a",
         personaTag: {
           en: "Verified FlexiWork Provider",
           ur: "تصدیق شدہ فلیکسی ورک ماہر",

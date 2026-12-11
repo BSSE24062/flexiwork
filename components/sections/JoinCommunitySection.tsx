@@ -12,7 +12,7 @@ export function JoinCommunitySection() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-      <PopBox className="card-cute relative overflow-hidden rounded-[2.4rem] bg-gradient-to-br from-[#fff5eb] via-[#fffdf6] to-[#eafaf1] px-6 py-12 sm:px-12 sm:py-16">
+      <PopBox className="card-cute relative overflow-hidden rounded-[2.4rem] bg-gradient-to-br from-[#f6f3ea] via-[#fffdf8] to-[#e4f2ef] px-6 py-12 sm:px-12 sm:py-16">
         <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8">
             <div className="flex flex-wrap items-center gap-2">
@@ -20,7 +20,7 @@ export function JoinCommunitySection() {
                 <ShieldCheck className="size-3.5" />
                 {t("All Users Are Verified", "تمام صارفین تصدیق شدہ ہیں")}
               </span>
-              <span className="inline-flex items-center gap-2 rounded-full bg-butter px-3.5 py-1 text-xs font-extrabold text-[#7c4200]">
+              <span className="inline-flex items-center gap-2 rounded-full bg-teal-soft px-3.5 py-1 text-xs font-extrabold text-teal">
                 <Languages className="size-3.5" />
                 {t("English + اردو", "انگلش + اردو")}
               </span>

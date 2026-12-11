@@ -38,8 +38,8 @@ const personas: PersonaStory[] = [
   {
     id: "students",
     emoji: "🎓",
-    tint: "#efeafe",
-    accent: "#4c1d95",
+    tint: "#e3f1ef",
+    accent: "#16424a",
     tabLabel: { en: "Students & Gen-Z", ur: "طلبہ اور نوجوان" },
     icon: GraduationCap,
     headline: {
@@ -63,8 +63,8 @@ const personas: PersonaStory[] = [
   {
     id: "elders",
     emoji: "💛",
-    tint: "#fff2cc",
-    accent: "#8a4b00",
+    tint: "#dff2ec",
+    accent: "#115e4e",
     tabLabel: { en: "Seniors & Families", ur: "بزرگ اور فیملیز" },
     icon: HeartHandshake,
     headline: {
@@ -88,8 +88,8 @@ const personas: PersonaStory[] = [
   {
     id: "ustads",
     emoji: "🔧",
-    tint: "#dff8ee",
-    accent: "#0b6b46",
+    tint: "#dff0ec",
+    accent: "#14534d",
     tabLabel: { en: "Skilled Ustads & Staff", ur: "ہنرمند استاد اور اسٹاف" },
     icon: Wrench,
     headline: {
@@ -113,8 +113,8 @@ const personas: PersonaStory[] = [
   {
     id: "shops",
     emoji: "🏪",
-    tint: "#ffede8",
-    accent: "#b93815",
+    tint: "#e4f2ef",
+    accent: "#16424a",
     tabLabel: { en: "Cafés, Stores & Founders", ur: "کیفے، اسٹورز اور کاروبار" },
     icon: Store,
     headline: {
@@ -148,8 +148,8 @@ export function ForEveryoneSection() {
   const steps = [
     {
       icon: Search,
-      tint: "#e3f2ff",
-      color: "#035388",
+      tint: "#e3f1ef",
+      color: "#16424a",
       num: "01",
       title: {
         en: "Search Any Job or Service",
@@ -162,8 +162,8 @@ export function ForEveryoneSection() {
     },
     {
       icon: Star,
-      tint: "#fff2cc",
-      color: "#8a4b00",
+      tint: "#dff2ec",
+      color: "#115e4e",
       num: "02",
       title: {
         en: "Compare ★ Reviews & Ratings",
@@ -176,8 +176,8 @@ export function ForEveryoneSection() {
     },
     {
       icon: CheckCircle2,
-      tint: "#dff8ee",
-      color: "#0b6b46",
+      tint: "#dcf1ea",
+      color: "#0f5e4c",
       num: "03",
       title: {
         en: "Tap Continue & Book",
@@ -190,8 +190,8 @@ export function ForEveryoneSection() {
     },
     {
       icon: PlusCircle,
-      tint: "#ffede8",
-      color: "#c2410c",
+      tint: "#e5f2f0",
+      color: "#16424a",
       num: "04",
       title: {
         en: "Get Any Job — Post Your Skill!",
@@ -207,12 +207,12 @@ export function ForEveryoneSection() {
   return (
     <section
       id="for-everyone"
-      className="border-t border-[var(--line)] bg-gradient-to-b from-[#fff9f0] to-[#f6fbf6] py-16 sm:py-22"
+      className="border-t border-[var(--line)] bg-[#f7f4ec]/80 py-16 sm:py-22"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <Reveal>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-coral-soft px-3.5 py-1 text-xs font-extrabold text-coral">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3.5 py-1 text-xs font-extrabold text-teal">
               ✨ {t("Get Any Job · Get Any Service", "ہر قسم کی جاب · ہر قسم کی سروس")}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-soft px-3 py-1 text-xs font-extrabold text-emerald">
@@ -356,7 +356,7 @@ export function ForEveryoneSection() {
 
               <div className="grid gap-3.5 lg:col-span-5">
                 <PopBox delay={0.04} className="rounded-2xl border border-[var(--line)] bg-[#fffdf9] p-4">
-                  <span className="inline-block rounded-full bg-butter px-3 py-0.5 text-[11px] font-extrabold text-[#7c4200]">
+                  <span className="inline-block rounded-full bg-teal-soft px-3 py-0.5 text-[11px] font-extrabold text-teal">
                     🔍 {t("Get Any Service (Taker)", "کوئی بھی سروس لیں")}
                   </span>
                   <p className="mt-2 text-sm font-bold text-ink">

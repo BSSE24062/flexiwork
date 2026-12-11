@@ -77,7 +77,7 @@ export function SiteHeader() {
               <Link
                 href={item.href}
                 onClick={item.onClick}
-                className="text-sm font-bold text-muted transition-colors hover:text-coral"
+                className="text-sm font-bold text-muted transition-colors hover:text-teal"
               >
                 {item.label}
               </Link>
@@ -149,7 +149,7 @@ export function SiteHeader() {
               onClick={() => setLang("en")}
               className={`min-h-8 rounded-full px-2.5 text-xs font-extrabold transition-colors cursor-pointer ${
                 lang === "en"
-                  ? "bg-butter text-[#7c4200]"
+                  ? "bg-teal-soft text-teal"
                   : "text-muted hover:text-ink"
               }`}
             >
@@ -160,7 +160,7 @@ export function SiteHeader() {
               onClick={() => setLang("ur")}
               className={`min-h-8 rounded-full px-2.5 text-xs font-extrabold transition-colors cursor-pointer ${
                 lang === "ur"
-                  ? "bg-butter text-[#7c4200]"
+                  ? "bg-teal-soft text-teal"
                   : "text-muted hover:text-ink"
               }`}
             >
@@ -203,9 +203,9 @@ export function SiteHeader() {
           ) : (
             <Link
               href="/dashboard"
-              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--line-strong)] bg-white px-3.5 text-xs font-extrabold text-ink transition-colors hover:border-teal hover:bg-butter/50"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--line-strong)] bg-white px-3.5 text-xs font-extrabold text-ink transition-colors hover:border-teal hover:bg-teal-soft/50"
             >
-              <Wallet className="size-3.5 text-coral" />
+              <Wallet className="size-3.5 text-teal" />
               <span>{formatPkrAmount(profile.earnedPkr, lang)}</span>
             </Link>
           )}
@@ -216,7 +216,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "ur" : "en")}
-            className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[var(--line-strong)] bg-butter px-3 text-xs font-extrabold text-[#7c4200]"
+            className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[var(--line-strong)] bg-teal-soft px-3 text-xs font-extrabold text-teal"
             aria-label="Toggle English or Urdu"
           >
             <Languages className="size-3.5" />
@@ -318,7 +318,7 @@ export function SiteHeader() {
               <Link
                 href="/dashboard"
                 onClick={() => setOpen(false)}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-butter px-3.5 text-xs font-extrabold text-[#7c4200]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-teal-soft px-3.5 text-xs font-extrabold text-teal"
               >
                 <Wallet className="size-3.5" />
                 {formatPkrAmount(profile.earnedPkr, lang)}

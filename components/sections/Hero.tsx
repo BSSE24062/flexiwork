@@ -129,11 +129,11 @@ export function Hero() {
               <span>🔍</span>
               {t("1. Search", "1. تلاش کریں")}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber/30 bg-butter px-3 py-1.5 text-xs font-extrabold text-[#8a4b00]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal/20 bg-teal-soft px-3 py-1.5 text-xs font-extrabold text-teal">
               <span>⭐</span>
               {t("2. Reviews & Ratings", "2. ریویوز اور ریٹنگ")}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-coral/25 bg-coral-soft px-3 py-1.5 text-xs font-extrabold text-coral">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald/25 bg-emerald-soft px-3 py-1.5 text-xs font-extrabold text-emerald">
               <span>✨</span>
               {t("3. Continue", "3. آگے بڑھیں")}
             </span>
@@ -145,7 +145,7 @@ export function Hero() {
             className="mt-6 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl xl:text-[3.45rem] xl:leading-[1.1]"
           >
             {t("The platform to get ", "وہ پلیٹ فارم جہاں ملے ")}
-            <span className="relative inline-block rounded-2xl bg-butter px-3 py-0.5 text-teal">
+            <span className="relative inline-block rounded-2xl bg-teal-soft px-3 py-0.5 text-teal">
               {t("any kind of job", "ہر قسم کی جاب")}
             </span>
             {t(" & get ", " اور ")}
@@ -277,7 +277,7 @@ export function Hero() {
             {/* Cute Mode Toggle Pill Header */}
             <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-4">
               <div className="flex items-center gap-2">
-                <span className="grid size-8 place-items-center rounded-xl bg-butter text-base">
+                <span className="grid size-8 place-items-center rounded-xl bg-teal-soft text-base">
                   {roleMode === "taker" ? "⭐" : "🚀"}
                 </span>
                 <div>
@@ -372,8 +372,8 @@ export function Hero() {
                           </div>
                         </div>
 
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-butter px-2.5 py-1 text-xs font-extrabold text-[#8a4b00]">
-                          <Star className="size-3.5 fill-amber text-amber" />
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-teal-soft px-2.5 py-1 text-xs font-extrabold text-teal">
+                          <Star className="size-3.5 fill-emerald text-emerald" />
                           {item.rating}
                           <span className="font-semibold opacity-75">
                             ({item.reviewsCount})
@@ -401,7 +401,7 @@ export function Hero() {
                         <button
                           type="button"
                           onClick={() => openOfferModal(item)}
-                          className="inline-flex items-center gap-1 rounded-full bg-teal px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-coral cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-full bg-teal px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald cursor-pointer"
                         >
                           {t("Continue", "آگے بڑھیں")}
                           <ArrowRight className="size-3" />
@@ -550,7 +550,7 @@ export function Hero() {
                       type="checkbox"
                       checked={provUrgent}
                       onChange={(e) => setProvUrgent(e.target.checked)}
-                      className="size-4 accent-coral"
+                      className="size-4 accent-teal"
                     />
                     {t(
                       "⚡ Available for urgent shifts or bookings right now",

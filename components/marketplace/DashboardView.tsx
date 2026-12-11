@@ -41,7 +41,7 @@ export function DashboardView() {
       <Reveal className="card-cute rounded-[2.2rem] p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="flex items-center gap-4">
-            <div className="grid size-16 place-items-center rounded-2xl bg-butter font-display text-xl font-extrabold text-[#7c4200]">
+            <div className="grid size-16 place-items-center rounded-2xl bg-teal font-display text-xl font-extrabold text-white">
               {profile.initials}
             </div>
             <div>
@@ -58,7 +58,7 @@ export function DashboardView() {
                   <button
                     type="button"
                     onClick={verifyUserCnic}
-                    className="rounded-full bg-butter px-3 py-1 text-xs font-extrabold text-[#7c4200] cursor-pointer"
+                    className="rounded-full bg-teal-soft px-3 py-1 text-xs font-extrabold text-teal cursor-pointer"
                   >
                     {t("Verify CNIC", "شناختی کارڈ تصدیق کریں")}
                   </button>
@@ -117,8 +117,8 @@ export function DashboardView() {
             </div>
           </PopBox>
 
-          <PopBox delay={0.07} className="rounded-3xl border border-amber/25 bg-butter/65 p-4">
-            <p className="text-xs font-bold text-[#7c4200]">
+          <PopBox delay={0.07} className="rounded-3xl border border-teal/20 bg-teal-soft/60 p-4">
+            <p className="text-xs font-bold text-teal">
               {t("My Posted Services", "میری پوسٹ کردہ خدمات")}
             </p>
             <p className="mt-1 font-display text-2xl font-extrabold text-ink">
@@ -127,7 +127,7 @@ export function DashboardView() {
             <button
               type="button"
               onClick={toggleProviderOnline}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#7c4200] cursor-pointer"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold text-teal cursor-pointer"
             >
               <span
                 className={`size-2 rounded-full ${
@@ -140,8 +140,8 @@ export function DashboardView() {
             </button>
           </PopBox>
 
-          <PopBox delay={0.12} className="rounded-3xl border border-[var(--line)] bg-sky/75 p-4">
-            <p className="text-xs font-bold text-[#035388]">
+          <PopBox delay={0.12} className="rounded-3xl border border-[var(--line)] bg-teal-soft/40 p-4">
+            <p className="text-xs font-bold text-teal">
               {t("Services Booked", "بک کی گئی خدمات")}
             </p>
             <p className="mt-1 font-display text-2xl font-extrabold text-ink">
@@ -155,8 +155,8 @@ export function DashboardView() {
             </p>
           </PopBox>
 
-          <PopBox delay={0.17} className="rounded-3xl border border-[var(--line)] bg-lavender/75 p-4">
-            <p className="text-xs font-bold text-[#4c1d95]">
+          <PopBox delay={0.17} className="rounded-3xl border border-[var(--line)] bg-emerald-soft/45 p-4">
+            <p className="text-xs font-bold text-emerald">
               {t("Verified Trust Score", "تصدیق شدہ ریٹنگ")}
             </p>
             <p className="mt-1 inline-flex items-center gap-1.5 font-display text-xl font-extrabold text-ink">

@@ -193,7 +193,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <Reveal>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-butter px-3.5 py-1 text-xs font-extrabold text-[#8a4b00]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3.5 py-1 text-xs font-extrabold text-teal">
               <Sparkles className="size-3.5" />
               {roleMode === "taker"
                 ? t("Any Job · Any Service", "ہر قسم کی جاب · ہر قسم کی سروس")
@@ -262,7 +262,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                 {roleMode === "provider" ? (
                   <motion.span
                     layoutId={reduce ? undefined : "hub-cute-pill"}
-                    className="absolute inset-0 rounded-full bg-coral"
+                    className="absolute inset-0 rounded-full bg-emerald"
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
                   />
                 ) : null}
@@ -398,8 +398,8 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                     onClick={() => setUrgentOnly((v) => !v)}
                     className={`inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-3.5 text-xs font-extrabold transition-colors cursor-pointer ${
                       urgentOnly
-                        ? "border-coral bg-coral text-white"
-                        : "border-[var(--line-strong)] bg-[#fffdf9] text-ink hover:border-coral"
+                        ? "border-teal bg-teal text-white"
+                        : "border-[var(--line-strong)] bg-[#fffdf9] text-ink hover:border-teal"
                     }`}
                   >
                     <Flame className="size-3.5" />
@@ -423,8 +423,8 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                         onClick={() => setSortBy(opt.id)}
                         className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold transition-all cursor-pointer ${
                           active
-                            ? "bg-butter text-[#7c4200] ring-1 ring-amber/40"
-                            : "bg-paper/70 text-muted hover:text-ink"
+                            ? "bg-teal text-white shadow-2xs"
+                            : "bg-paper/80 text-muted hover:text-ink"
                         }`}
                       >
                         <span>{opt.emoji}</span>
@@ -527,17 +527,17 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                                 ✨ {t("Posted by You", "آپ کی سروس")}
                               </span>
                             ) : idx === 0 && sortBy === "top-rated" ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-butter px-2.5 py-1 text-[11px] font-extrabold text-[#8a4b00]">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2.5 py-1 text-[11px] font-extrabold text-teal">
                                 🏆 {t("Top Pick", "بہترین انتخاب")}
                               </span>
                             ) : null}
 
                             {item.urgentReady ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-coral-soft px-2.5 py-1 text-[11px] font-extrabold text-coral">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-soft px-2.5 py-1 text-[11px] font-extrabold text-emerald">
                                 ⚡ {t("Urgent", "فوری")}
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-lavender px-2.5 py-1 text-[11px] font-extrabold text-[#4c1d95]">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2.5 py-1 text-[11px] font-extrabold text-teal">
                                 💻 {t("Freelance", "فری لانس")}
                               </span>
                             )}
@@ -597,15 +597,15 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                         </div>
 
                         {/* Star Rating & Reviews Highlight Strip */}
-                        <div className="mt-3.5 flex items-center justify-between rounded-2xl border border-amber/25 bg-[#fffbeb] px-3.5 py-2">
+                        <div className="mt-3.5 flex items-center justify-between rounded-2xl border border-teal/18 bg-teal-soft/55 px-3.5 py-2">
                           <div className="flex items-center gap-1.5">
-                            <div className="flex items-center text-amber">
-                              <Star className="size-4 fill-amber" />
+                            <div className="flex items-center text-emerald">
+                              <Star className="size-4 fill-emerald" />
                             </div>
                             <span className="font-display text-sm font-extrabold text-ink">
                               {item.rating}
                             </span>
-                            <span className="text-xs font-bold text-[#8a4b00]">
+                            <span className="text-xs font-bold text-teal">
                               ({item.reviewsCount} {t("reviews", "ریویوز")})
                             </span>
                           </div>
@@ -655,13 +655,13 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                           <div className="mt-4 rounded-2xl border border-[var(--line)] bg-paper/75 p-3">
                             <div className="flex items-center justify-between text-[11px]">
                               <span className="inline-flex items-center gap-1 font-extrabold text-ink">
-                                <MessageSquareHeart className="size-3.5 text-coral" />
+                                <MessageSquareHeart className="size-3.5 text-emerald" />
                                 {topReview.author}
                                 <span className="font-medium text-muted">
                                   · {pick(topReview.roleTag)}
                                 </span>
                               </span>
-                              <span className="font-bold text-amber">★★★★★</span>
+                              <span className="font-bold text-emerald">★★★★★</span>
                             </div>
                             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
                               “{pick(topReview.comment)}”
@@ -683,7 +683,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
 
                         <MagneticButton
                           variant="primary"
-                          className="min-h-11 px-4 text-xs hover:bg-coral"
+                          className="min-h-11 px-4 text-xs hover:bg-emerald"
                           onClick={() => openOfferModal(item)}
                         >
                           {t("Reviews & Continue", "ریویوز اور آگے بڑھیں")}
@@ -716,7 +716,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
               className="card-cute rounded-[2.1rem] p-6 sm:p-8 lg:col-span-7"
             >
               <div className="flex items-center gap-3">
-                <span className="grid size-12 place-items-center rounded-2xl bg-coral-soft text-2xl">
+                <span className="grid size-12 place-items-center rounded-2xl bg-teal-soft text-2xl">
                   ✨
                 </span>
                 <div>
@@ -892,12 +892,12 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                   />
                 </label>
 
-                <label className="inline-flex items-center gap-2.5 rounded-2xl bg-coral-soft/60 px-4 py-3 text-xs font-extrabold text-ink cursor-pointer">
+                <label className="inline-flex items-center gap-2.5 rounded-2xl bg-teal-soft/65 px-4 py-3 text-xs font-extrabold text-ink cursor-pointer">
                   <input
                     type="checkbox"
                     checked={newUrgent}
                     onChange={(e) => setNewUrgent(e.target.checked)}
-                    className="size-4 accent-coral"
+                    className="size-4 accent-teal"
                   />
                   {t(
                     "⚡ Available for urgent same-hour shifts or bookings",
@@ -1037,11 +1037,11 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                 )}
               </Reveal>
 
-              <Reveal delay={0.12} className="rounded-[2rem] border border-amber/25 bg-butter/65 p-6">
-                <p className="font-display text-base font-extrabold text-[#7c4200]">
+              <Reveal delay={0.12} className="rounded-[2rem] border border-teal/20 bg-teal-soft/65 p-6">
+                <p className="font-display text-base font-extrabold text-teal">
                   🛡️ {t("100% Verified Community", "100% تصدیق شدہ کمیونٹی")}
                 </p>
-                <ul className="mt-2.5 grid gap-2 text-xs font-medium text-[#7c4200]/90">
+                <ul className="mt-2.5 grid gap-2 text-xs font-medium text-ink/85">
                   <li>
                     •{" "}
                     {t(

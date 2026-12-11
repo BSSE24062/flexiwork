@@ -32,7 +32,7 @@ export function SiteFooter() {
               <ShieldCheck className="size-3.5" />
               {t("All Users 100% Verified", "تمام صارفین تصدیق شدہ")}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-butter px-3 py-1.5 text-xs font-bold text-[#7c4200]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-teal-soft px-3 py-1.5 text-xs font-bold text-teal">
               <Sparkles className="size-3.5" />
               {t("Real ★ Reviews & Ratings", "اصلی ریویوز اور اسٹار ریٹنگز")}
             </span>
@@ -45,22 +45,22 @@ export function SiteFooter() {
           </h2>
           <ul className="mt-3 grid gap-2.5 text-sm font-medium text-muted">
             <li>
-              <Link href="/#marketplace" className="hover:text-coral">
+              <Link href="/#marketplace" className="hover:text-teal">
                 ⚡ {t("Electrician, Plumber & AC", "الیکٹریشن، پلمبر اور اے سی")}
               </Link>
             </li>
             <li>
-              <Link href="/#marketplace" className="hover:text-coral">
+              <Link href="/#marketplace" className="hover:text-teal">
                 ☕ {t("Barista, Cashier & Store Jobs", "بارسٹا، کیشیئر اور اسٹور جابز")}
               </Link>
             </li>
             <li>
-              <Link href="/#marketplace" className="hover:text-coral">
+              <Link href="/#marketplace" className="hover:text-teal">
                 🫧 {t("Home Cleaning & Family Help", "گھر کی صفائی اور مددگار")}
               </Link>
             </li>
             <li>
-              <Link href="/#marketplace" className="hover:text-coral">
+              <Link href="/#marketplace" className="hover:text-teal">
                 🎬 {t("Freelance Editing & Programming", "فری لانس ایڈیٹنگ اور پروگرامنگ")}
               </Link>
             </li>
@@ -73,22 +73,22 @@ export function SiteFooter() {
           </h2>
           <ul className="mt-3 grid gap-2.5 text-sm font-medium text-muted">
             <li>
-              <Link href="/#marketplace" className="hover:text-coral">
+              <Link href="/#marketplace" className="hover:text-teal">
                 {t("Get Any Service", "سروس تلاش کریں")}
               </Link>
             </li>
             <li>
-              <Link href="/#post-service" className="hover:text-coral">
+              <Link href="/#post-service" className="hover:text-teal">
                 {t("Post Skill / Get Job", "سروس پوسٹ کریں")}
               </Link>
             </li>
             <li>
-              <Link href="/dashboard" className="hover:text-coral">
+              <Link href="/dashboard" className="hover:text-teal">
                 {t("My Workspace", "میرا اکاؤنٹ")}
               </Link>
             </li>
             <li>
-              <Link href="/explore" className="hover:text-coral">
+              <Link href="/explore" className="hover:text-teal">
                 {t("Verified Directory", "تصدیق شدہ ڈائریکٹری")}
               </Link>
             </li>
@@ -101,7 +101,7 @@ export function SiteFooter() {
           </h2>
           <ul className="mt-3 grid gap-2.5 text-sm font-medium text-muted">
             <li>
-              <a href={`mailto:${site.email}`} className="hover:text-coral">
+              <a href={`mailto:${site.email}`} className="hover:text-teal">
                 {site.email}
               </a>
             </li>
@@ -111,7 +111,7 @@ export function SiteFooter() {
               <button
                 type="button"
                 onClick={() => setLang(lang === "en" ? "ur" : "en")}
-                className="rounded-full border border-[var(--line-strong)] bg-butter px-3.5 py-1 text-xs font-extrabold text-[#7c4200] hover:brightness-97 cursor-pointer"
+                className="rounded-full border border-[var(--line-strong)] bg-teal-soft px-3.5 py-1 text-xs font-extrabold text-teal hover:bg-teal hover:text-white transition-colors cursor-pointer"
               >
                 {lang === "en" ? "اردو میں دیکھیں" : "Switch to English"}
               </button>

@@ -20,13 +20,13 @@ const styles = {
   primary:
     "bg-teal text-white shadow-[var(--shadow-sm)] hover:bg-teal-2 hover:shadow-[var(--shadow)]",
   volt:
-    "bg-volt text-volt-ink shadow-[var(--shadow-sm)] hover:brightness-97 hover:shadow-[var(--shadow)]",
+    "bg-teal-soft text-teal shadow-[var(--shadow-sm)] hover:bg-teal hover:text-white",
   ghost:
-    "border border-[var(--line-strong)] bg-white/80 text-ink hover:border-teal hover:bg-teal-soft/50",
+    "border border-[var(--line-strong)] bg-white/85 text-teal hover:border-teal hover:bg-teal-soft/60",
   soft:
     "bg-teal-soft text-teal hover:bg-teal hover:text-white",
   coral:
-    "bg-coral text-white shadow-[var(--shadow-sm)] hover:brightness-95",
+    "bg-emerald text-white shadow-[var(--shadow-sm)] hover:bg-teal hover:shadow-[var(--shadow)]",
 };
 
 export function MagneticButton({
