@@ -13,10 +13,12 @@ import {
   Trash2,
   Wallet,
 } from "lucide-react";
+import { PopBox, Reveal } from "@/components/motion/Reveal";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useI18n } from "@/lib/i18n";
 import { formatPkrAmount } from "@/lib/marketplace-data";
 import { useMarketplace } from "@/lib/marketplace-store";
+import { springPop } from "@/lib/motion";
 
 export function DashboardView() {
   const { lang, t, pick } = useI18n();
@@ -36,7 +38,7 @@ export function DashboardView() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
       {/* Unified Member Identity Card */}
-      <div className="card-cute rounded-[2.2rem] p-6 sm:p-8">
+      <Reveal className="card-cute rounded-[2.2rem] p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="flex items-center gap-4">
             <div className="grid size-16 place-items-center rounded-2xl bg-butter font-display text-xl font-extrabold text-[#7c4200]">
@@ -50,7 +52,7 @@ export function DashboardView() {
                 {profile.cnicVerified ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-soft px-3 py-1 text-xs font-extrabold text-emerald">
                     <BadgeCheck className="size-4" />
-                    {t("CNIC Verified Account", "تصدیق شدہ اکاؤنٹ")}
+                    {t("100% Verified Member", "تصدیق شدہ ممبر")}
                   </span>
                 ) : (
                   <button
@@ -64,8 +66,8 @@ export function DashboardView() {
               </div>
               <p className="mt-1 text-sm text-muted">
                 {t(
-                  `${profile.city} · Dual Account: Search & Hire Services + Post Your Own Services`,
-                  `${profile.city} · دوہرا اکاؤنٹ: خدمات بک کریں اور اپنی خدمات پوسٹ کر کے کمائیں`,
+                  `${profile.city} · Get any kind of job & get any service in one verified account`,
+                  `${profile.city} · ایک ہی تصدیق شدہ اکاؤنٹ سے ہر قسم کی جاب اور سروس حاصل کریں`,
                 )}
               </p>
             </div>
@@ -78,7 +80,7 @@ export function DashboardView() {
               onClick={() => setRoleMode("taker")}
             >
               <Search className="size-4" />
-              {t("Search Services", "سروس تلاش کریں")}
+              {t("Get Any Service", "سروس تلاش کریں")}
             </MagneticButton>
             <MagneticButton
               href="/#marketplace"
@@ -86,14 +88,14 @@ export function DashboardView() {
               onClick={() => setRoleMode("provider")}
             >
               <PlusCircle className="size-4" />
-              {t("Post a New Service", "نئی سروس لگائیں")}
+              {t("Post Service / Get Job", "نئی سروس لگائیں")}
             </MagneticButton>
           </div>
         </div>
 
-        {/* 4 Cute Pastel Metric Tiles */}
+        {/* 4 Cute Pastel Metric Tiles with Scroll Pop */}
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-3xl border border-emerald/25 bg-emerald-soft/75 p-4">
+          <PopBox delay={0.02} className="rounded-3xl border border-emerald/25 bg-emerald-soft/75 p-4">
             <p className="text-xs font-bold text-emerald">
               {t("Provider Wallet Balance", "فراہم کنندہ والٹ بیلنس")}
             </p>
@@ -113,9 +115,9 @@ export function DashboardView() {
                 </button>
               ))}
             </div>
-          </div>
+          </PopBox>
 
-          <div className="rounded-3xl border border-amber/25 bg-butter/65 p-4">
+          <PopBox delay={0.07} className="rounded-3xl border border-amber/25 bg-butter/65 p-4">
             <p className="text-xs font-bold text-[#7c4200]">
               {t("My Posted Services", "میری پوسٹ کردہ خدمات")}
             </p>
@@ -136,9 +138,9 @@ export function DashboardView() {
                 ? t("Visible & Online", "آن لائن اور دستیاب")
                 : t("Paused — tap to enable", "آف لائن — فعال کریں")}
             </button>
-          </div>
+          </PopBox>
 
-          <div className="rounded-3xl border border-[var(--line)] bg-sky/75 p-4">
+          <PopBox delay={0.12} className="rounded-3xl border border-[var(--line)] bg-sky/75 p-4">
             <p className="text-xs font-bold text-[#035388]">
               {t("Services Booked", "بک کی گئی خدمات")}
             </p>
@@ -151,28 +153,29 @@ export function DashboardView() {
                 {formatPkrAmount(profile.spentPkr, lang)}
               </strong>
             </p>
-          </div>
+          </PopBox>
 
-          <div className="rounded-3xl border border-[var(--line)] bg-lavender/75 p-4">
+          <PopBox delay={0.17} className="rounded-3xl border border-[var(--line)] bg-lavender/75 p-4">
             <p className="text-xs font-bold text-[#4c1d95]">
-              {t("Community Rating", "کمیونٹی ریٹنگ")}
+              {t("Verified Trust Score", "تصدیق شدہ ریٹنگ")}
             </p>
             <p className="mt-1 inline-flex items-center gap-1.5 font-display text-xl font-extrabold text-ink">
               <ShieldCheck className="size-5 text-emerald" />
               4.98 ★
             </p>
             <p className="mt-3 text-xs font-semibold text-muted">
-              {t("Safety PIN protection active", "حفاظتی پن کوڈ فعال ہے")}
+              {t("All users verified · Safety PIN active", "تمام صارفین تصدیق شدہ")}
             </p>
-          </div>
+          </PopBox>
         </div>
-      </div>
+      </Reveal>
 
       {/* Active Booking Banner */}
       {activeOrder ? (
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, scale: 0.92, y: 14 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={springPop}
           className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border-2 border-coral/30 bg-coral-soft p-5"
         >
           <div className="flex items-center gap-3">
@@ -202,7 +205,7 @@ export function DashboardView() {
 
       {/* My Posted Services & Quick Discovery */}
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <section className="card-cute rounded-[2rem] p-6">
+        <PopBox delay={0.04} className="card-cute rounded-[2rem] p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-extrabold text-ink">
               {t("Services You Added to FlexiWork", "آپ کی شامل کردہ خدمات")}
@@ -220,7 +223,7 @@ export function DashboardView() {
                   <div>
                     <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald">
                       <CheckCircle2 className="size-3.5" />
-                      {t("Live in Search Directory", "تلاش کی فہرست میں لائیو")}
+                      {t("Live in Verified Directory", "تصدیق شدہ فہرست میں لائیو")}
                     </span>
                     <p className="mt-0.5 text-sm font-extrabold text-ink">
                       {pick(srv.title)}
@@ -245,12 +248,12 @@ export function DashboardView() {
             <div className="mt-4 rounded-2xl border-2 border-dashed border-[var(--line)] bg-[#fffdf9] p-6 text-center">
               <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-coral">
                 <Sparkles className="size-4" />
-                {t("Share your skill & earn!", "اپنا ہنر شیئر کریں اور کمائیں!")}
+                {t("Get any kind of job — share your skill!", "اپنا ہنر پوسٹ کریں اور ہر قسم کا کام پائیں!")}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted">
                 {t(
-                  "Directly post any service you offer — electrical work, plumbing, video editing, programming, design, or tutoring — and it appears right in the live search directory.",
-                  "کوئی بھی سروس جو آپ دے سکتے ہیں سیدھا پوسٹ کریں — یہ فوراً تلاش کی فہرست میں آ جائے گی۔",
+                  "Post any service you offer — Electrician, Barista, Cashier, Plumber, Cleaner, or Freelance Video Editing & Programming — and appear live immediately.",
+                  "کوئی بھی سروس پوسٹ کریں — الیکٹریشن، بارسٹا، کیشیئر، پلمبر یا فری لانس ویڈیو ایڈیٹنگ و پروگرامنگ — اور فوراً فہرست میں شامل ہوں۔",
                 )}
               </p>
               <MagneticButton
@@ -264,16 +267,16 @@ export function DashboardView() {
               </MagneticButton>
             </div>
           )}
-        </section>
+        </PopBox>
 
-        <section className="card-cute rounded-[2rem] p-6">
+        <PopBox delay={0.1} className="card-cute rounded-[2rem] p-6">
           <h2 className="font-display text-lg font-extrabold text-ink">
-            {t("Need a Service Right Now?", "ابھی کسی خدمت کی ضرورت ہے؟")}
+            {t("Need Any Service Right Now?", "ابھی کسی بھی خدمت کی ضرورت ہے؟")}
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted">
             {t(
-              "Search any category, compare real customer reviews and ★ star ratings, and tap Continue to book the best match.",
-              "مطلوبہ کیٹیگری تلاش کریں، گاہکوں کے اصلی ریویوز اور اسٹار ریٹنگز دیکھیں اور بہترین ماہر بک کریں۔",
+              "All users are verified. Search local pros, café/store staff, or freelance talent, compare ★ reviews & ratings, and tap Continue.",
+              "تمام صارفین تصدیق شدہ ہیں۔ مقامی کاریگر، کیفے/اسٹور اسٹاف یا فری لانس ماہرین تلاش کریں اور ریویوز دیکھ کر بک کریں۔",
             )}
           </p>
           <div className="mt-5 flex flex-wrap gap-2.5">
@@ -283,10 +286,10 @@ export function DashboardView() {
               onClick={() => setRoleMode("taker")}
             >
               <Search className="size-4" />
-              {t("Search & Compare Reviews", "تلاش کریں اور ریویوز دیکھیں")}
+              {t("Search Verified Pros", "تصدیق شدہ ماہرین تلاش کریں")}
             </MagneticButton>
           </div>
-        </section>
+        </PopBox>
       </div>
     </div>
   );

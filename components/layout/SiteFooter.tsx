@@ -17,20 +17,20 @@ export function SiteFooter() {
             size={42}
             withWordmark
             subtitle={t(
-              "Search · Compare Reviews · Earn",
-              "تلاش · ریویوز · کمائی",
+              "Any Job · Any Service · All Verified",
+              "ہر جاب · ہر سروس · مکمل تصدیق شدہ",
             )}
           />
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
             {t(
-              "Search verified electricians, plumbers, cleaners, programmers, video editors, and tutors — pick the best pro by real ★ reviews & ratings, or post your own service in seconds.",
-              "تصدیق شدہ الیکٹریشن، پلمبر، صفائی اسٹاف، پروگرامر اور ویڈیو ایڈیٹر تلاش کریں — اصلی ریویوز کی بنیاد پر بہترین ماہر چنیں یا اپنی سروس خود پوسٹ کریں۔",
+              "The platform to get any kind of job and get any service — from Electricians, Baristas, Cashiers, Plumbers, and Cleaners to Freelance Video Editing, Programming, and Design. All users are verified.",
+              "ہر قسم کی جاب حاصل کرنے اور ہر قسم کی سروس لینے کا پلیٹ فارم — الیکٹریشن، بارسٹا، کیشیئر اور پلمبر سے لے کر فری لانس ویڈیو ایڈیٹنگ اور پروگرامنگ تک۔ تمام صارفین تصدیق شدہ ہیں۔",
             )}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-xs font-bold text-emerald">
               <ShieldCheck className="size-3.5" />
-              {t("CNIC Verified Pros", "شناختی کارڈ سے تصدیق شدہ")}
+              {t("All Users 100% Verified", "تمام صارفین تصدیق شدہ")}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-butter px-3 py-1.5 text-xs font-bold text-[#7c4200]">
               <Sparkles className="size-3.5" />
@@ -41,17 +41,17 @@ export function SiteFooter() {
 
         <div className="md:col-span-3">
           <h2 className="font-display text-sm font-extrabold text-ink">
-            {t("Top Categories", "مشہور خدمات")}
+            {t("Jobs & Services", "جابز اور خدمات")}
           </h2>
           <ul className="mt-3 grid gap-2.5 text-sm font-medium text-muted">
             <li>
               <Link href="/#marketplace" className="hover:text-coral">
-                ⚡ {t("Electrician & UPS Repair", "الیکٹریشن اور یو پی ایس")}
+                ⚡ {t("Electrician, Plumber & AC", "الیکٹریشن، پلمبر اور اے سی")}
               </Link>
             </li>
             <li>
               <Link href="/#marketplace" className="hover:text-coral">
-                🔧 {t("Plumber & AC Technicians", "پلمبر اور اے سی مرمت")}
+                ☕ {t("Barista, Cashier & Store Jobs", "بارسٹا، کیشیئر اور اسٹور جابز")}
               </Link>
             </li>
             <li>
@@ -61,7 +61,7 @@ export function SiteFooter() {
             </li>
             <li>
               <Link href="/#marketplace" className="hover:text-coral">
-                💻 {t("Programmers & Video Editors", "پروگرامرز اور ویڈیو ایڈیٹرز")}
+                🎬 {t("Freelance Editing & Programming", "فری لانس ایڈیٹنگ اور پروگرامنگ")}
               </Link>
             </li>
           </ul>
@@ -74,12 +74,12 @@ export function SiteFooter() {
           <ul className="mt-3 grid gap-2.5 text-sm font-medium text-muted">
             <li>
               <Link href="/#marketplace" className="hover:text-coral">
-                {t("Search Services", "سروس تلاش کریں")}
+                {t("Get Any Service", "سروس تلاش کریں")}
               </Link>
             </li>
             <li>
               <Link href="/#post-service" className="hover:text-coral">
-                {t("Post Your Service", "اپنی سروس پوسٹ کریں")}
+                {t("Post Skill / Get Job", "سروس پوسٹ کریں")}
               </Link>
             </li>
             <li>
@@ -89,7 +89,7 @@ export function SiteFooter() {
             </li>
             <li>
               <Link href="/explore" className="hover:text-coral">
-                {t("All Pros Directory", "مکمل ڈائریکٹری")}
+                {t("Verified Directory", "تصدیق شدہ ڈائریکٹری")}
               </Link>
             </li>
           </ul>
@@ -106,7 +106,7 @@ export function SiteFooter() {
               </a>
             </li>
             <li>{t("Lahore · Karachi · Islamabad", "لاہور · کراچی · اسلام آباد")}</li>
-            <li>{t("Rawalpindi · Online", "راولپنڈی · آن لائن")}</li>
+            <li>{t("Rawalpindi · Freelance Online", "راولپنڈی · فری لانس آن لائن")}</li>
             <li className="pt-1">
               <button
                 type="button"
@@ -128,8 +128,8 @@ export function SiteFooter() {
           </p>
           <p>
             {t(
-              "Made for students, Gen-Z, seniors, families & skilled ustads.",
-              "طلبہ، نوجوانوں، بزرگوں، فیملیز اور ہنرمندوں سب کے لیے۔",
+              "Get any kind of job & get any service — 100% verified community.",
+              "ہر قسم کی جاب اور ہر قسم کی سروس — 100% تصدیق شدہ کمیونٹی۔",
             )}
           </p>
         </div>

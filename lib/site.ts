@@ -2,11 +2,11 @@ export const SITE_URL = "https://flexiwork.pk";
 
 export const site = {
   name: "FlexiWork",
-  tagline: "Every Service, One Tap Away — Hire Pros or Earn on Your Terms",
-  taglineUr: "ہر کام، ایک کلک کی دوری پر — ماہر بلائیں یا خود کمائیں",
-  punchline: "On-Demand Local Pros & Digital Talent",
+  tagline: "The Platform to Get Any Kind of Job & Any Service — All Users Verified",
+  taglineUr: "ہر قسم کی جاب حاصل کرنے اور ہر قسم کی سروس لینے کا پلیٹ فارم — تمام صارفین تصدیق شدہ",
+  punchline: "Any Job · Any Service · 100% Verified Users",
   description:
-    "Need an urgent electrician, plumber, cleaner, programmer, or video editor? Browse verified pros, set your own price, and switch between hiring and earning with one unified FlexiWork account in English and Urdu.",
+    "The platform to get any kind of job and get any service — from Electricians, Baristas, Cashiers, Plumbers, and Cleaners to Freelance Video Editing, Programming, and Design. All users are verified.",
   email: "support@flexiwork.pk",
   phone: "+92 304 111 3539",
   canonical: SITE_URL,

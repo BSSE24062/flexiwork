@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   PlusCircle,
   Search,
+  ShieldCheck,
   Sparkles,
   Star,
 } from "lucide-react";
@@ -22,7 +23,7 @@ import {
   type DeliveryKind,
 } from "@/lib/marketplace-data";
 import { useMarketplace } from "@/lib/marketplace-store";
-import { fadeUp, stagger } from "@/lib/motion";
+import { fadeUp, springPop, stagger } from "@/lib/motion";
 
 const postableCategories = categories.filter(
   (c): c is (typeof categories)[number] & { id: Exclude<CategoryId, "all"> } =>
@@ -45,7 +46,6 @@ export function Hero() {
     publishMyService,
   } = useMarketplace();
 
-  // Direct Provider Post Form State
   const [provName, setProvName] = useState(profile.name);
   const [provCat, setProvCat] = useState<Exclude<CategoryId, "all">>("electrician");
   const [provDelivery, setProvDelivery] = useState<DeliveryKind>("onsite");
@@ -56,7 +56,6 @@ export function Hero() {
   const [provUrgent, setProvUrgent] = useState(true);
   const [justPostedId, setJustPostedId] = useState<string | null>(null);
 
-  // Live top-rated matches preview for Taker mode
   const topRatedMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return [...listings]
@@ -100,8 +99,8 @@ export function Hero() {
       summary:
         provSummary.trim() ||
         t(
-          "Friendly, verified professional delivering quality work on time.",
-          "تصدیق شدہ ماہر — معیاری اور بروقت سروس کی ضمانت۔",
+          "Verified FlexiWork member delivering quality work on time.",
+          "تصدیق شدہ ممبر — معیاری اور بروقت سروس کی ضمانت۔",
         ),
       startingPrice: Math.max(300, Number(provPrice) || 1000),
     });
@@ -113,42 +112,46 @@ export function Hero() {
   return (
     <section className="cute-hero-canvas relative overflow-hidden border-b border-[var(--line)]">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:py-18">
-        {/* Left Column: Search-First Flow & Cute Story */}
+        {/* Left Column */}
         <motion.div
           className="lg:col-span-7"
           variants={reduce ? undefined : stagger}
           initial={reduce ? false : "hidden"}
           animate="show"
         >
-          {/* Cute 3-Step Flow Pill Strip */}
+          {/* All Users Verified + 3-Step Flow Pill Strip */}
           <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-white px-3.5 py-1.5 text-xs font-extrabold text-teal shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald/30 bg-emerald-soft px-3.5 py-1.5 text-xs font-extrabold text-emerald shadow-2xs">
+              <ShieldCheck className="size-3.5" />
+              {t("All Users Are 100% Verified", "تمام صارفین 100% تصدیق شدہ ہیں")}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-white px-3 py-1.5 text-xs font-extrabold text-teal shadow-2xs">
               <span>🔍</span>
-              {t("1. Search Service", "1. سروس تلاش کریں")}
+              {t("1. Search", "1. تلاش کریں")}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber/30 bg-butter px-3.5 py-1.5 text-xs font-extrabold text-[#8a4b00]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber/30 bg-butter px-3 py-1.5 text-xs font-extrabold text-[#8a4b00]">
               <span>⭐</span>
-              {t("2. Compare Reviews", "2. ریویوز اور ریٹنگ دیکھیں")}
+              {t("2. Reviews & Ratings", "2. ریویوز اور ریٹنگ")}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald/25 bg-emerald-soft px-3.5 py-1.5 text-xs font-extrabold text-emerald">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-coral/25 bg-coral-soft px-3 py-1.5 text-xs font-extrabold text-coral">
               <span>✨</span>
-              {t("3. Pick & Continue", "3. منتخب کریں اور آگے بڑھیں")}
+              {t("3. Continue", "3. آگے بڑھیں")}
             </span>
           </motion.div>
 
-          {/* Joyful Headline */}
+          {/* Headline: Get Any Kind of Job & Get Any Service */}
           <motion.h1
             variants={fadeUp}
-            className="mt-6 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl xl:text-[3.55rem] xl:leading-[1.1]"
+            className="mt-6 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl xl:text-[3.45rem] xl:leading-[1.1]"
           >
-            {t("Find the ", "اپنے ہر کام کے لیے ")}
+            {t("The platform to get ", "وہ پلیٹ فارم جہاں ملے ")}
             <span className="relative inline-block rounded-2xl bg-butter px-3 py-0.5 text-teal">
-              {t("best-rated pro", "بہترین ریٹنگ والے ماہر")}
+              {t("any kind of job", "ہر قسم کی جاب")}
             </span>
-            {t(
-              " for anything — or post your own skill!",
-              " تلاش کریں — یا اپنی سروس خود پوسٹ کریں!",
-            )}
+            {t(" & get ", " اور ")}
+            <span className="relative inline-block rounded-2xl bg-emerald-soft px-3 py-0.5 text-emerald">
+              {t("any service.", "ہر قسم کی سروس۔")}
+            </span>
           </motion.h1>
 
           <motion.p
@@ -156,8 +159,8 @@ export function Hero() {
             className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg"
           >
             {t(
-              "Need an urgent electrician, plumber, home cleaner, programmer, or video editor? Search in seconds, read real verified reviews & ★ ratings, and continue with confidence. Want to earn? Directly post your service!",
-              "فوری الیکٹریشن، پلمبر، صفائی، پروگرامر یا ویڈیو ایڈیٹر چاہیے؟ تلاش کریں، اصلی ریویوز اور اسٹار ریٹنگز کی بنیاد پر بہترین ماہر چنیں اور آگے بڑھیں۔ کمانا چاہتے ہیں تو سیدھا اپنی سروس پوسٹ کریں!",
+              "From urgent Electricians, Baristas, Cashiers, Plumbers, and Cleaners to Freelance Video Editing, Programming, and Design — every user is verified. Search what you need, pick the best by ★ reviews and ratings, or directly post your own service!",
+              "فوری الیکٹریشن، بارسٹا، کیشیئر، پلمبر اور صفائی سے لے کر فری لانس ویڈیو ایڈیٹنگ، پروگرامنگ اور ڈیزائننگ تک — ہر صارف تصدیق شدہ ہے۔ سروس تلاش کریں، ★ ریویوز دیکھ کر بہترین چنیں یا اپنی سروس خود پوسٹ کریں!",
             )}
           </motion.p>
 
@@ -179,8 +182,8 @@ export function Hero() {
                   setSearchQuery(e.target.value);
                 }}
                 placeholder={t(
-                  "Search 'Electrician', 'Plumber', 'Video Editor', 'React'…",
-                  "تلاش کریں: الیکٹریشن، پلمبر، صفائی، پروگرامر، ویڈیو ایڈیٹر…",
+                  "Search Electrician, Barista, Cashier, Video Editing, Programming…",
+                  "تلاش کریں: الیکٹریشن، بارسٹا، کیشیئر، ویڈیو ایڈیٹنگ، پروگرامنگ…",
                 )}
                 className="min-h-11 w-full bg-transparent text-sm font-semibold text-ink placeholder:font-normal placeholder:text-muted outline-none sm:text-base"
               />
@@ -191,36 +194,38 @@ export function Hero() {
               variant="coral"
               className="min-h-12 shrink-0 px-6 text-sm"
             >
-              {t("Search Top Pros", "بہترین ماہر تلاش کریں")}
+              {t("Search Verified Pros", "تصدیق شدہ ماہر تلاش کریں")}
               <ArrowRight className="size-4" />
             </MagneticButton>
           </motion.form>
 
-          {/* Cute Pastel Category Pills */}
+          {/* Cute Pastel Category Pills: Electrician, Barista, Cashier -> Freelance Editing & Programming */}
           <motion.div variants={fadeUp} className="mt-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold text-muted">
-                {t("Popular right now:", "مشہور خدمات:")}
+                {t("On-site & Freelance:", "مقامی اور فری لانس:")}
               </span>
-              {popularSearches.map((chip) => {
+              {popularSearches.map((chip, i) => {
                 const active = selectedCategory === chip.category;
                 return (
                   <motion.button
                     key={chip.category}
                     type="button"
-                    whileHover={reduce ? undefined : { y: -2, scale: 1.02 }}
-                    whileTap={reduce ? undefined : { scale: 0.97 }}
+                    initial={reduce ? false : { opacity: 0, scale: 0.82 }}
+                    whileInView={reduce ? undefined : { opacity: 1, scale: 1 }}
+                    viewport={{ once: false, amount: 0.2 }}
+                    transition={{ ...springPop, delay: i * 0.03 }}
+                    whileHover={reduce ? undefined : { y: -2, scale: 1.04 }}
+                    whileTap={reduce ? undefined : { scale: 0.96 }}
                     onClick={() => {
                       setRoleMode("taker");
-                      setSelectedCategory(
-                        active ? "all" : chip.category,
-                      );
+                      setSelectedCategory(active ? "all" : chip.category);
                     }}
                     style={{
                       backgroundColor: active ? "#16424a" : chip.bg,
                       color: active ? "#ffffff" : chip.color,
                     }}
-                    className="rounded-full border border-black/6 px-3.5 py-1.5 text-xs font-extrabold shadow-2xs transition-all cursor-pointer"
+                    className="rounded-full border border-black/6 px-3.5 py-1.5 text-xs font-extrabold shadow-2xs transition-colors cursor-pointer"
                   >
                     {pick(chip.label)}
                   </motion.button>
@@ -232,13 +237,17 @@ export function Hero() {
           {/* Dual-Role Invite Strip */}
           <motion.div
             variants={fadeUp}
+            whileInView={reduce ? undefined : { opacity: 1, scale: 1, y: 0 }}
+            initial={reduce ? false : { opacity: 0, scale: 0.9, y: 18 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={springPop}
             className="mt-7 inline-flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--line)] bg-white/90 px-4 py-3 shadow-2xs"
           >
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
               <Sparkles className="size-4 text-coral" />
               {t(
-                "Every user gets 2 superpowers: Hire help OR offer a service!",
-                "ہر صارف کو دو سہولیات: خدمت حاصل کریں یا اپنی سروس پوسٹ کر کے کمائیں!",
+                "All users are verified — hire any service OR get any job in one account!",
+                "تمام صارفین تصدیق شدہ ہیں — ایک ہی اکاؤنٹ سے سروس لیں یا جاب حاصل کریں!",
               )}
             </span>
             <button
@@ -259,9 +268,10 @@ export function Hero() {
         <motion.div
           id="post-service"
           className="lg:col-span-5"
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
+          initial={reduce ? false : { opacity: 0, scale: 0.88, y: 28 }}
+          whileInView={reduce ? undefined : { opacity: 1, scale: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.15 }}
+          transition={springPop}
         >
           <div className="card-cute relative overflow-hidden rounded-[2.1rem] p-5 sm:p-6">
             {/* Cute Mode Toggle Pill Header */}
@@ -273,14 +283,14 @@ export function Hero() {
                 <div>
                   <p className="font-display text-sm font-extrabold text-ink">
                     {roleMode === "taker"
-                      ? t("Top-Rated Selection", "بہترین ریٹنگ والے ماہرین")
-                      : t("Post Your Service", "اپنی سروس پوسٹ کریں")}
+                      ? t("Top-Rated Verified Pros", "بہترین ریٹنگ والے تصدیق شدہ ماہرین")
+                      : t("Post Your Service / Job Skill", "اپنی سروس یا ہنر پوسٹ کریں")}
                   </p>
                   <p className="text-[11px] font-medium text-muted">
                     {roleMode === "taker"
                       ? t(
-                          "Ranked by verified reviews & ratings",
-                          "تصدیق شدہ ریویوز اور ریٹنگ کی بنیاد پر",
+                          "All users verified · Ranked by ★ reviews",
+                          "تمام صارفین تصدیق شدہ · ریویوز کے مطابق",
                         )
                       : t(
                           "Instantly added to the live directory",
@@ -318,7 +328,6 @@ export function Hero() {
 
             <AnimatePresence mode="wait">
               {roleMode === "taker" ? (
-                /* TAKER: TOP-RATED SELECTION PREVIEW */
                 <motion.div
                   key="hero-top-rated"
                   initial={{ opacity: 0, y: 10 }}
@@ -327,11 +336,14 @@ export function Hero() {
                   transition={{ duration: 0.22 }}
                   className="mt-4 grid gap-3"
                 >
-                  {topRatedMatches.map((item) => (
+                  {topRatedMatches.map((item, idx) => (
                     <motion.article
                       key={item.id}
                       layout
-                      whileHover={reduce ? undefined : { scale: 1.01 }}
+                      initial={reduce ? false : { opacity: 0, scale: 0.9, y: 16 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      transition={{ ...springPop, delay: idx * 0.05 }}
+                      whileHover={reduce ? undefined : { scale: 1.015, y: -2 }}
                       className="rounded-2xl border border-[var(--line)] bg-[#fffdf9] p-3.5 transition-colors hover:border-teal/40"
                     >
                       <div className="flex items-start justify-between gap-2.5">
@@ -352,9 +364,7 @@ export function Hero() {
                                   ? item.providerNameUr
                                   : item.providerName}
                               </h3>
-                              {item.cnicVerified ? (
-                                <BadgeCheck className="size-3.5 text-emerald" />
-                              ) : null}
+                              <BadgeCheck className="size-3.5 text-emerald" />
                             </div>
                             <p className="line-clamp-1 text-xs font-semibold text-muted">
                               {pick(item.title)}
@@ -362,7 +372,6 @@ export function Hero() {
                           </div>
                         </div>
 
-                        {/* Cute Golden Rating Badge */}
                         <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-butter px-2.5 py-1 text-xs font-extrabold text-[#8a4b00]">
                           <Star className="size-3.5 fill-amber text-amber" />
                           {item.rating}
@@ -406,13 +415,12 @@ export function Hero() {
                     className="mt-1 flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-paper text-xs font-extrabold text-teal transition-colors hover:bg-teal-soft"
                   >
                     {t(
-                      `See all ${listings.length} verified services & reviews ↓`,
-                      `تمام ${listings.length} تصدیق شدہ خدمات اور ریویوز دیکھیں ↓`,
+                      `See all ${listings.length} verified jobs & services ↓`,
+                      `تمام ${listings.length} تصدیق شدہ جابز اور خدمات دیکھیں ↓`,
                     )}
                   </a>
                 </motion.div>
               ) : (
-                /* PROVIDER: DIRECTLY POST WHAT SERVICE YOU ARE OFFERING */
                 <motion.form
                   key="hero-post-service"
                   onSubmit={handleQuickPost}
@@ -424,7 +432,7 @@ export function Hero() {
                 >
                   <div className="grid grid-cols-2 gap-2.5">
                     <label className="text-xs font-bold text-ink">
-                      {t("Your Name", "آپ کا نام")}
+                      {t("Your Verified Name", "آپ کا تصدیق شدہ نام")}
                       <input
                         type="text"
                         required
@@ -435,7 +443,7 @@ export function Hero() {
                     </label>
 
                     <label className="text-xs font-bold text-ink">
-                      {t("Service Category", "شعبہ منتخب کریں")}
+                      {t("Service / Job Category", "شعبہ منتخب کریں")}
                       <select
                         value={provCat}
                         onChange={(e) =>
@@ -456,8 +464,8 @@ export function Hero() {
 
                   <label className="text-xs font-bold text-ink">
                     {t(
-                      "What service are you offering?",
-                      "آپ کون سی سروس پیش کر رہے ہیں؟",
+                      "What service or job skill are you offering?",
+                      "آپ کون سی سروس یا مہارت پیش کر رہے ہیں؟",
                     )}
                     <input
                       type="text"
@@ -465,8 +473,8 @@ export function Hero() {
                       value={provTitle}
                       onChange={(e) => setProvTitle(e.target.value)}
                       placeholder={t(
-                        "e.g. Fast Home Electrician / Video & Reels Editing",
-                        "مثلاً ماہر الیکٹریشن / پروفیشنل ویڈیو ایڈیٹنگ",
+                        "e.g. Electrician, Café Barista, POS Cashier, Video Editor…",
+                        "مثلاً الیکٹریشن، بارسٹا، کیشیئر، ویڈیو ایڈیٹر یا پروگرامر…",
                       )}
                       className="mt-1 min-h-11 w-full rounded-xl border border-[var(--line-strong)] bg-[#fffdf9] px-3.5 text-sm font-normal text-ink outline-none focus:border-teal"
                     />
@@ -483,10 +491,10 @@ export function Hero() {
                         className="mt-1 min-h-10 w-full rounded-xl border border-[var(--line-strong)] bg-[#fffdf9] px-2 text-xs font-semibold text-ink"
                       >
                         <option value="onsite">
-                          {t("Doorstep", "گھر پر")}
+                          {t("On-Site", "مقامی")}
                         </option>
                         <option value="remote">
-                          {t("Online", "آن لائن")}
+                          {t("Freelance", "فری لانس")}
                         </option>
                         <option value="hybrid">{t("Both", "دونوں")}</option>
                       </select>
@@ -529,8 +537,8 @@ export function Hero() {
                       value={provSummary}
                       onChange={(e) => setProvSummary(e.target.value)}
                       placeholder={t(
-                        "Experience, tools, or delivery speed…",
-                        "اپنے تجربے یا تیز سروس کے بارے میں لکھیں…",
+                        "Experience, machines/tools, or freelance turnaround…",
+                        "اپنے تجربے یا کام کی رفتار کے بارے میں لکھیں…",
                       )}
                       className="mt-1 min-h-10 w-full rounded-xl border border-[var(--line-strong)] bg-[#fffdf9] px-3 text-xs font-normal text-ink outline-none focus:border-teal"
                     />
@@ -544,8 +552,8 @@ export function Hero() {
                       className="size-4 accent-coral"
                     />
                     {t(
-                      "⚡ Available for urgent bookings right now",
-                      "⚡ فوری بکنگ کے لیے ابھی دستیاب",
+                      "⚡ Available for urgent shifts or bookings right now",
+                      "⚡ فوری شفٹ یا بکنگ کے لیے ابھی دستیاب",
                     )}
                   </label>
 
@@ -560,8 +568,9 @@ export function Hero() {
 
                   {justPostedId ? (
                     <motion.div
-                      initial={{ opacity: 0, scale: 0.95 }}
+                      initial={{ opacity: 0, scale: 0.92 }}
                       animate={{ opacity: 1, scale: 1 }}
+                      transition={springPop}
                       className="flex items-center justify-between rounded-2xl bg-emerald-soft px-3.5 py-2.5 text-xs font-extrabold text-emerald"
                     >
                       <span className="inline-flex items-center gap-1.5">

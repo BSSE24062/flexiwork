@@ -71,14 +71,14 @@ type PersistedAccount = {
   customListings: ServiceProviderListing[];
 };
 
-const STORAGE_KEY = "fw-marketplace-v2";
+const STORAGE_KEY = "fw-marketplace-v3";
 
 const DEFAULT_PERSISTED: PersistedAccount = {
   roleMode: "taker",
   profile: {
-    name: "Rayyan Malik",
-    nameUr: "ریان ملک",
-    initials: "RM",
+    name: "Zakki",
+    nameUr: "زکی",
+    initials: "ZK",
     city: "Lahore",
     cnicVerified: true,
     providerOnline: true,

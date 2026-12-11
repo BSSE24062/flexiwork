@@ -8,15 +8,17 @@ import {
   HeartHandshake,
   PlusCircle,
   Search,
+  ShieldCheck,
   Star,
   Store,
   Wrench,
 } from "lucide-react";
 import { useState } from "react";
-import { Reveal } from "@/components/motion/Reveal";
+import { PopBox, Reveal } from "@/components/motion/Reveal";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useI18n, type BiText } from "@/lib/i18n";
 import { useMarketplace } from "@/lib/marketplace-store";
+import { springPop } from "@/lib/motion";
 
 type PersonaStory = {
   id: string;
@@ -41,22 +43,22 @@ const personas: PersonaStory[] = [
     tabLabel: { en: "Students & Gen-Z", ur: "طلبہ اور نوجوان" },
     icon: GraduationCap,
     headline: {
-      en: "Post your video editing, coding, or tutoring skill today — hire top-rated help whenever deadlines hit!",
-      ur: "اپنی ویڈیو ایڈیٹنگ، کوڈنگ یا ٹیوشن کی سروس پوسٹ کریں — اور ضرورت پڑنے پر بہترین ریٹنگ والے ماہر بک کریں!",
+      en: "Work café Barista shifts or offer Freelance Editing & Programming — and hire verified help anytime!",
+      ur: "کیفے بارسٹا شفٹس کریں یا فری لانس ویڈیو ایڈیٹنگ اور پروگرامنگ دیں — اور جب چاہیں تصدیق شدہ مدد لیں!",
     },
     story: {
-      en: "Your service card goes live in the directory right away. As you collect 5★ reviews, more people pick you — and you can withdraw straight to JazzCash or Raast.",
-      ur: "آپ کی سروس فوراً فہرست میں شامل ہو جاتی ہے۔ 5 اسٹار ریویوز کے ساتھ مزید گاہک آپ کو منتخب کرتے ہیں۔",
+      en: "This is the one verified platform to get any kind of job — evening barista/cashier shifts or remote freelance gigs — and get any service you need.",
+      ur: "یہ وہ تصدیق شدہ پلیٹ فارم ہے جہاں آپ پارٹ ٹائم بارسٹا/کیشیئر جابز بھی کر سکتے ہیں اور فری لانس سروسز بھی دے سکتے ہیں۔",
     },
     asTaker: {
-      en: "Searches & picks the highest-rated laptop fixer, room cleaner, or exam tutor.",
-      ur: "بہترین ریویوز دیکھ کر لیپ ٹاپ مرمت، صفائی یا ٹیوٹر کا انتخاب کرتے ہیں۔",
+      en: "Searches & hires top-rated tutors, laptop programmers, or room cleaners.",
+      ur: "بہترین ریویوز دیکھ کر ٹیوٹر، پروگرامر یا صفائی سروس بک کرتے ہیں۔",
     },
     asProvider: {
-      en: "Directly posts Reels editing, React/Python coding, or poster design services.",
-      ur: "براہِ راست اپنی ویڈیو ایڈیٹنگ، کوڈنگ یا ڈیزائننگ سروس پوسٹ کر کے کماتے ہیں۔",
+      en: "Posts café Barista, POS Cashier, Freelance Video Editing, or Programming skills.",
+      ur: "بارسٹا، کیشیئر، فری لانس ویڈیو ایڈیٹنگ یا پروگرامنگ سروس پوسٹ کر کے کماتے ہیں۔",
     },
-    highlightBadge: { en: "Post Skill in 30 Seconds", ur: "30 سیکنڈ میں سروس پوسٹ کریں" },
+    highlightBadge: { en: "All Users Verified · Shifts + Freelance", ur: "تمام صارفین تصدیق شدہ · شفٹ + فری لانس" },
   },
   {
     id: "elders",
@@ -66,72 +68,72 @@ const personas: PersonaStory[] = [
     tabLabel: { en: "Seniors & Families", ur: "بزرگ اور فیملیز" },
     icon: HeartHandshake,
     headline: {
-      en: "Large clear text, friendly Urdu, and real family reviews so you always pick someone trustworthy.",
-      ur: "واضح بڑے حروف، آسان اردو اور فیملیز کے اصلی ریویوز — تاکہ آپ ہمیشہ قابلِ اعتماد فرد چنیں۔",
+      en: "Every single user is verified — welcome electricians, plumbers, and cleaners home with total peace of mind.",
+      ur: "ہر صارف مکمل تصدیق شدہ ہے — بے فکر ہو کر الیکٹریشن، پلمبر اور صفائی اسٹاف گھر بلائیں۔",
     },
     story: {
-      en: "Just search 'Electrician', 'Plumber', or 'Cleaner', read genuine 5★ reviews from other families, and tap Continue. Every pro is CNIC-verified.",
-      ur: "صرف الیکٹریشن، پلمبر یا صفائی تلاش کریں، دیگر فیملیز کے اصلی ریویوز پڑھیں اور آگے بڑھیں۔",
+      en: "Big clear text, Urdu support, and honest 5★ reviews from real families make choosing the safest verified helper effortless.",
+      ur: "واضح بڑے حروف، آسان اردو اور فیملیز کے اصلی ریویوز کے ساتھ قابلِ اعتماد ماہر چننا بے حد آسان۔",
     },
     asTaker: {
-      en: "Finds top-reviewed electricians, plumbers & verified female home-cleaning crews.",
-      ur: "سب سے بہترین ریویوز والے الیکٹریشن، پلمبر اور خواتین صفائی اسٹاف بک کرتے ہیں۔",
+      en: "Finds top-reviewed verified electricians, plumbers & female home-cleaning crews.",
+      ur: "سب سے بہترین ریویوز والے تصدیق شدہ الیکٹریشن، پلمبر اور خواتین صفائی اسٹاف بک کرتے ہیں۔",
     },
     asProvider: {
-      en: "Retired teachers & mentors post spoken English, Urdu, or academic lessons.",
+      en: "Retired teachers & mentors post spoken English, Urdu, or academic tutoring.",
       ur: "ریٹائرڈ اساتذہ بچوں کی تعلیم کے لیے اپنی ٹیوشن سروس پوسٹ کرتے ہیں۔",
     },
-    highlightBadge: { en: "A+ Easy View + Verified Reviews", ur: "بڑا خط + اصلی ریویوز" },
+    highlightBadge: { en: "100% Verified Users + Easy View", ur: "100% تصدیق شدہ صارفین + بڑا خط" },
   },
   {
     id: "ustads",
     emoji: "🔧",
     tint: "#dff8ee",
     accent: "#0b6b46",
-    tabLabel: { en: "Skilled Ustads & Pros", ur: "ہنرمند استاد اور کاریگر" },
+    tabLabel: { en: "Skilled Ustads & Staff", ur: "ہنرمند استاد اور اسٹاف" },
     icon: Wrench,
     headline: {
-      en: "Directly post your craft in اردو or English — let your 5-star reviews win customers for you!",
-      ur: "اردو یا انگلش میں سیدھا اپنا ہنر پوسٹ کریں — آپ کے 5 اسٹار ریویوز خود گاہک لائیں گے!",
+      en: "Electricians, Baristas, Cashiers, Plumbers & Technicians — post your skill directly and get hired!",
+      ur: "الیکٹریشن، بارسٹا، کیشیئر، پلمبر اور کاریگر — سیدھا اپنا ہنر پوسٹ کریں اور کام حاصل کریں!",
     },
     story: {
-      en: "Electricians, plumbers, AC technicians, and cleaners list their service directly with zero middleman cuts and build a lasting reputation.",
-      ur: "الیکٹریشن، پلمبر اور اے سی کاریگر بغیر کسی ٹھیکیدار کمیشن کے اپنی سروس خود فہرست میں لگاتے ہیں۔",
+      en: "No middleman cuts and no complicated forms. Post your service in Urdu or English and let your verified badge and 5★ reviews bring steady bookings.",
+      ur: "بغیر کسی ایجنٹ کمیشن کے اردو یا انگلش میں اپنی سروس پوسٹ کریں اور ریویوز سے مستقل کام پائیں۔",
     },
     asTaker: {
-      en: "Searches for a top-rated graphic designer for shop banners or a home tutor.",
-      ur: "اپنی دکان کے ڈیزائن یا بچوں کے ٹیوٹر کے لیے بہترین ماہر تلاش کرتے ہیں۔",
+      en: "Hires freelance graphic designers for shop banners or tutors for family.",
+      ur: "اپنی دکان کے ڈیزائن یا بچوں کے ٹیوٹر کے لیے ماہر تلاش کرتے ہیں۔",
     },
     asProvider: {
-      en: "Posts electrical, plumbing, or AC repair service and gets booked directly.",
-      ur: "اپنی بجلی، پلمبنگ یا اے سی سروس پوسٹ کر کے براہِ راست بکنگز حاصل کرتے ہیں۔",
+      en: "Directly posts electrical, plumbing, AC, barista, or cashier services.",
+      ur: "بجلی، پلمبنگ، اے سی، بارسٹا یا کیشیئر کی سروس پوسٹ کر کے کماتے ہیں۔",
     },
-    highlightBadge: { en: "Direct Listing · Zero Middleman", ur: "براہِ راست سروس · بغیر کمیشن ایجنٹ" },
+    highlightBadge: { en: "Get Any Job · Zero Middleman", ur: "ہر قسم کا کام · بغیر کمیشن ایجنٹ" },
   },
   {
     id: "shops",
     emoji: "🏪",
     tint: "#ffede8",
     accent: "#b93815",
-    tabLabel: { en: "Shops & Small Businesses", ur: "دکاندار اور کاروبار" },
+    tabLabel: { en: "Cafés, Stores & Founders", ur: "کیفے، اسٹورز اور کاروبار" },
     icon: Store,
     headline: {
-      en: "Search, compare verified ratings, and book both urgent shop maintenance and digital pros.",
-      ur: "دکان کی فوری مرمت ہو یا آن لائن کام — ریٹنگز کا موازنہ کریں اور بہترین ماہر بک کریں۔",
+      en: "Book a verified Barista, Cashier, or Electrician today — then hire Freelance Editing & Programming!",
+      ur: "آج ہی تصدیق شدہ بارسٹا، کیشیئر یا الیکٹریشن بک کریں — اور ساتھ ہی فری لانس ایڈیٹر و پروگرامر!",
     },
     story: {
-      en: "From fixing a shop inverter AC in 20 minutes to hiring a 4.99★ Shopify programmer or Reels editor — everything works through one clean flow.",
-      ur: "اے سی مرمت سے لے کر ویب سائٹ اور سوشل میڈیا ویڈیوز تک، ہر سروس ایک ہی آسان طریقے سے۔",
+      en: "Run your physical store and grow your online brand from one verified marketplace: shift staff, repair pros, and digital freelancers side by side.",
+      ur: "اپنے کیفے یا اسٹور کے اسٹاف اور مرمت سے لے کر ویب سائٹ اور ویڈیو ایڈیٹنگ تک — ہر خدمت ایک ہی جگہ۔",
     },
     asTaker: {
-      en: "Picks top-rated AC technicians, electricians, developers & brand designers.",
-      ur: "اعلیٰ ریٹنگ والے اے سی کاریگر، ویب ڈیولپر اور ڈیزائنر منتخب کرتے ہیں۔",
+      en: "Hires verified baristas, POS cashiers, AC electricians, video editors & programmers.",
+      ur: "تصدیق شدہ بارسٹا، کیشیئر، الیکٹریشن، ویڈیو ایڈیٹر اور پروگرامر بک کرتے ہیں۔",
     },
     asProvider: {
-      en: "Local studios & repair shops post their own specialized services to gain clients.",
+      en: "Local agencies & studios list their specialized repair or creative services.",
       ur: "اپنے کاروبار کی خصوصی خدمات بھی ڈائریکٹری میں شامل کر کے نئے گاہک پاتے ہیں۔",
     },
-    highlightBadge: { en: "Local + Digital in One Directory", ur: "مقامی اور آن لائن ایک ہی فہرست میں" },
+    highlightBadge: { en: "On-Site Staff + Freelance Pros", ur: "مقامی اسٹاف + فری لانس ماہرین" },
   },
 ];
 
@@ -150,12 +152,12 @@ export function ForEveryoneSection() {
       color: "#035388",
       num: "01",
       title: {
-        en: "Search Any Service",
-        ur: "کوئی بھی سروس تلاش کریں",
+        en: "Search Any Job or Service",
+        ur: "کوئی بھی جاب یا سروس تلاش کریں",
       },
       body: {
-        en: "Type what you need or tap a cute category pill — from Electrician & Plumber to Programmer & Video Editor.",
-        ur: "اپنی ضرورت لکھیں یا کیٹیگری منتخب کریں — الیکٹریشن اور پلمبر سے پروگرامر تک۔",
+        en: "From Electrician, Barista & Cashier to Freelance Video Editing & Programming — everything is one search away.",
+        ur: "الیکٹریشن، بارسٹا اور کیشیئر سے لے کر فری لانس ویڈیو ایڈیٹنگ اور پروگرامنگ تک سب تلاش کریں۔",
       },
     },
     {
@@ -168,8 +170,8 @@ export function ForEveryoneSection() {
         ur: "ریویوز اور ★ ریٹنگ دیکھیں",
       },
       body: {
-        en: "Find the best selection based on real customer reviews, star scores, completed jobs, and CNIC verification.",
-        ur: "اصلی گاہکوں کے ریویوز، اسٹار ریٹنگ اور تجربے کی بنیاد پر بہترین ماہر چنیں۔",
+        en: "All users are verified. Pick the best selection based on real customer reviews and star ratings.",
+        ur: "تمام صارفین تصدیق شدہ ہیں۔ اصلی گاہکوں کے ریویوز اور اسٹار ریٹنگ کی بنیاد پر بہترین چنیں۔",
       },
     },
     {
@@ -178,12 +180,12 @@ export function ForEveryoneSection() {
       color: "#0b6b46",
       num: "03",
       title: {
-        en: "Tap Continue & Relax",
+        en: "Tap Continue & Book",
         ur: "آگے بڑھیں اور بکنگ مکمل کریں",
       },
       body: {
-        en: "Confirm your timing and payment method, chat directly, and enjoy 4-digit Safety PIN peace of mind.",
-        ur: "وقت اور ادائیگی کا طریقہ چنیں، براہِ راست چیٹ کریں اور حفاظتی پن سے بے فکر رہیں۔",
+        en: "Confirm your timing and payment method, chat directly, and stay protected with a 4-digit Safety PIN.",
+        ur: "وقت اور ادائیگی کا طریقہ چنیں، براہِ راست چیٹ کریں اور حفاظتی پن سے محفوظ رہیں۔",
       },
     },
     {
@@ -192,11 +194,11 @@ export function ForEveryoneSection() {
       color: "#c2410c",
       num: "04",
       title: {
-        en: "Or Post Your Own Service!",
-        ur: "یا اپنی سروس خود پوسٹ کریں!",
+        en: "Get Any Job — Post Your Skill!",
+        ur: "ہر قسم کی جاب پائیں — ہنر پوسٹ کریں!",
       },
       body: {
-        en: "Switch to Provider Mode anytime, directly post what service you offer, and see it added live right away.",
+        en: "Switch to Provider Mode anytime, directly post what service you offer, and see it live in the directory.",
         ur: "فراہم کنندہ موڈ میں جائیں، اپنی سروس پوسٹ کریں اور فوراً ڈائریکٹری میں شامل ہو جائیں۔",
       },
     },
@@ -208,15 +210,20 @@ export function ForEveryoneSection() {
       className="border-t border-[var(--line)] bg-gradient-to-b from-[#fff9f0] to-[#f6fbf6] py-16 sm:py-22"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        {/* Simple 4-Card Flow Visual */}
         <Reveal>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-coral-soft px-3.5 py-1 text-xs font-extrabold text-coral">
-            ✨ {t("Super Simple Flow", "نہایت آسان طریقہ کار")}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-coral-soft px-3.5 py-1 text-xs font-extrabold text-coral">
+              ✨ {t("Get Any Job · Get Any Service", "ہر قسم کی جاب · ہر قسم کی سروس")}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-soft px-3 py-1 text-xs font-extrabold text-emerald">
+              <ShieldCheck className="size-3.5" />
+              {t("100% Verified Users", "تمام صارفین تصدیق شدہ")}
+            </span>
+          </div>
           <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             {t(
-              "Search, check ★ reviews, and continue — or post your skill!",
-              "تلاش کریں، ★ ریویوز دیکھیں اور آگے بڑھیں — یا اپنا ہنر پوسٹ کریں!",
+              "One verified platform for local services, café/store jobs & freelance talent",
+              "مقامی خدمات، کیفے/اسٹور جابز اور فری لانس ماہرین کا واحد تصدیق شدہ پلیٹ فارم",
             )}
           </h2>
         </Reveal>
@@ -225,9 +232,9 @@ export function ForEveryoneSection() {
           {steps.map((step, idx) => {
             const Icon = step.icon;
             return (
-              <Reveal
+              <PopBox
                 key={step.num}
-                delay={idx * 0.05}
+                delay={idx * 0.06}
                 className="card-cute rounded-[1.9rem] p-5"
               >
                 <div className="flex items-center justify-between">
@@ -247,7 +254,7 @@ export function ForEveryoneSection() {
                 <p className="mt-1.5 text-xs leading-relaxed text-muted">
                   {pick(step.body)}
                 </p>
-              </Reveal>
+              </PopBox>
             );
           })}
         </div>
@@ -257,8 +264,8 @@ export function ForEveryoneSection() {
           <Reveal>
             <h3 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
               {t(
-                "Loved by everyone — from campus students to grandparents",
-                "طلبہ، نوجوانوں، بزرگوں اور کاریگروں — سب کے لیے یکساں آسان",
+                "Built for everyone — students, Gen-Z, elders, cafés, shops & skilled pros",
+                "طلبہ، نوجوانوں، بزرگوں، کیفے، دکانداروں اور ہنرمندوں — سب کے لیے",
               )}
             </h3>
           </Reveal>
@@ -269,14 +276,18 @@ export function ForEveryoneSection() {
               role="tablist"
               aria-label={t("Who uses FlexiWork", "فلیکسی ورک کن کے لیے ہے")}
             >
-              {personas.map((p) => {
+              {personas.map((p, idx) => {
                 const active = p.id === activeId;
                 return (
-                  <button
+                  <motion.button
                     key={p.id}
                     type="button"
                     role="tab"
                     aria-selected={active}
+                    initial={reduce ? false : { opacity: 0, scale: 0.85, y: 14 }}
+                    whileInView={reduce ? undefined : { opacity: 1, scale: 1, y: 0 }}
+                    viewport={{ once: false, amount: 0.2 }}
+                    transition={{ ...springPop, delay: idx * 0.04 }}
                     onClick={() => setActiveId(p.id)}
                     className={`relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-extrabold transition-colors sm:text-sm cursor-pointer ${
                       active ? "text-white" : "text-ink hover:text-teal"
@@ -293,7 +304,7 @@ export function ForEveryoneSection() {
                     )}
                     <span className="relative z-10">{p.emoji}</span>
                     <span className="relative z-10">{pick(p.tabLabel)}</span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -302,10 +313,10 @@ export function ForEveryoneSection() {
           <AnimatePresence mode="wait">
             <motion.div
               key={current.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.24 }}
+              initial={reduce ? false : { opacity: 0, scale: 0.92, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: -10 }}
+              transition={springPop}
               className="card-cute mt-5 grid gap-6 rounded-[2.1rem] p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
             >
               <div className="lg:col-span-7">
@@ -331,36 +342,36 @@ export function ForEveryoneSection() {
                     variant="primary"
                     onClick={() => setRoleMode("taker")}
                   >
-                    {t("Search Top-Rated Pros", "بہترین ماہرین تلاش کریں")}
+                    {t("Search Verified Services", "تصدیق شدہ خدمات تلاش کریں")}
                   </MagneticButton>
                   <MagneticButton
                     href="/#marketplace"
                     variant="coral"
                     onClick={() => setRoleMode("provider")}
                   >
-                    {t("Post Your Service", "اپنی سروس پوسٹ کریں")}
+                    {t("Post Your Service / Get Job", "سروس لگائیں / جاب پائیں")}
                   </MagneticButton>
                 </div>
               </div>
 
               <div className="grid gap-3.5 lg:col-span-5">
-                <div className="rounded-2xl border border-[var(--line)] bg-[#fffdf9] p-4">
+                <PopBox delay={0.04} className="rounded-2xl border border-[var(--line)] bg-[#fffdf9] p-4">
                   <span className="inline-block rounded-full bg-butter px-3 py-0.5 text-[11px] font-extrabold text-[#7c4200]">
-                    🔍 {t("As a Service Taker", "بطور خدمت حاصل کرنے والے")}
+                    🔍 {t("Get Any Service (Taker)", "کوئی بھی سروس لیں")}
                   </span>
                   <p className="mt-2 text-sm font-bold text-ink">
                     {pick(current.asTaker)}
                   </p>
-                </div>
+                </PopBox>
 
-                <div className="rounded-2xl border border-emerald/25 bg-emerald-soft/75 p-4">
+                <PopBox delay={0.1} className="rounded-2xl border border-emerald/25 bg-emerald-soft/75 p-4">
                   <span className="inline-block rounded-full bg-emerald px-3 py-0.5 text-[11px] font-extrabold text-white">
-                    ✨ {t("As a Service Provider", "بطور خدمت فراہم کرنے والے")}
+                    ✨ {t("Get Any Job (Provider)", "کوئی بھی جاب / کام حاصل کریں")}
                   </span>
                   <p className="mt-2 text-sm font-bold text-ink">
                     {pick(current.asProvider)}
                   </p>
-                </div>
+                </PopBox>
               </div>
             </motion.div>
           </AnimatePresence>

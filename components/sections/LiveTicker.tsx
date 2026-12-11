@@ -1,57 +1,65 @@
 "use client";
 
 import {
+  BriefcaseBusiness,
+  Coffee,
   HeartHandshake,
   ShieldCheck,
   Sparkles,
   Star,
-  Wallet,
   Zap,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 const sliderHighlights = [
   {
+    icon: ShieldCheck,
+    pillBg: "#dff8ee",
+    pillColor: "#0d7a53",
+    en: "The platform to get any kind of job & get any service — 100% Verified Users",
+    ur: "ہر قسم کی جاب اور ہر قسم کی سروس کا پلیٹ فارم — تمام صارفین 100% تصدیق شدہ ہیں",
+  },
+  {
     icon: Zap,
     pillBg: "#ffede8",
     pillColor: "#e04f2e",
-    en: "Urgent Electrician, Plumber & AC Repair at your doorstep in 15 mins",
-    ur: "فوری الیکٹریشن، پلمبر اور اے سی مرمت — صرف 15 منٹ میں آپ کے دروازے پر",
+    en: "Need an Electrician, Plumber, Cleaner, or AC Tech? Search & book in minutes",
+    ur: "الیکٹریشن، پلمبر، صفائی یا اے سی کاریگر چاہیے؟ چند منٹ میں تلاش اور بک کریں",
   },
   {
-    icon: Star,
-    pillBg: "#fff3c4",
-    pillColor: "#b45309",
-    en: "Pick with confidence — real verified reviews & ★ star ratings on every service",
-    ur: "مکمل اعتماد سے انتخاب کریں — ہر سروس پر اصلی ریویوز اور اسٹار ریٹنگز",
+    icon: Coffee,
+    pillBg: "#f9e8dc",
+    pillColor: "#7c3a16",
+    en: "Baristas, Cashiers & Café/Store Jobs alongside home pros — all in one place",
+    ur: "بارسٹا، کیشیئر اور کیفے/اسٹور جابز کے ساتھ گھریلو خدمات — سب ایک ہی جگہ",
   },
   {
     icon: Sparkles,
     pillBg: "#efeafe",
     pillColor: "#5b21b6",
-    en: "From Home Cleaning & Tutors to Programmers & Video Editors — all in one place",
-    ur: "گھر کی صفائی اور ٹیوٹر سے لے کر پروگرامر اور ویڈیو ایڈیٹر تک — سب ایک جگہ",
+    en: "Freelance Services too — Video Editing, Programming, Graphic Design & Tutoring",
+    ur: "فری لانس خدمات بھی — ویڈیو ایڈیٹنگ، پروگرامنگ، گرافک ڈیزائن اور ٹیوشن",
+  },
+  {
+    icon: Star,
+    pillBg: "#fff3c4",
+    pillColor: "#b45309",
+    en: "Find the best selection by real ★ reviews & ratings, then tap Continue!",
+    ur: "اصلی ریویوز اور ★ ریٹنگز کی بنیاد پر بہترین انتخاب کریں اور آگے بڑھیں!",
+  },
+  {
+    icon: BriefcaseBusiness,
+    pillBg: "#effbd0",
+    pillColor: "#2d5a18",
+    en: "Want any kind of job? Post the service you offer & start earning right away",
+    ur: "کوئی بھی جاب یا کام چاہتے ہیں؟ اپنی سروس پوسٹ کریں اور فوراً کمانا شروع کریں",
   },
   {
     icon: HeartHandshake,
-    pillBg: "#dff8ee",
-    pillColor: "#0d7a53",
-    en: "Made for Everyone — Students, Gen-Z, Seniors & Skilled Pros · English + اردو",
-    ur: "طلبہ، نوجوانوں، بزرگوں اور ہنرمندوں سب کے لیے آسان · انگلش + اردو",
-  },
-  {
-    icon: Wallet,
-    pillBg: "#effbd0",
-    pillColor: "#2d5a18",
-    en: "Got a skill? Post your service in 30 seconds & start earning right away!",
-    ur: "کوئی ہنر جانتے ہیں؟ 30 سیکنڈ میں اپنی سروس پوسٹ کریں اور کمانا شروع کریں!",
-  },
-  {
-    icon: ShieldCheck,
     pillBg: "#e3f2ff",
     pillColor: "#1d4ed8",
-    en: "100% CNIC Verified Profiles · Zero Hidden Fees · Raast, JazzCash, EasyPaisa & Cash",
-    ur: "شناختی کارڈ سے تصدیق شدہ پروفائلز · بغیر اضافی فیس · راست، جاز کیش اور نقد",
+    en: "Made for Everyone — Students, Gen-Z, Seniors & Skilled Pros · English + اردو",
+    ur: "طلبہ، نوجوانوں، بزرگوں اور ہنرمندوں سب کے لیے آسان · انگلش + اردو",
   },
 ];
 

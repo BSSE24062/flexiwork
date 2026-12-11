@@ -12,6 +12,7 @@ import {
   MessageSquareHeart,
   PlusCircle,
   Search,
+  ShieldCheck,
   Sparkles,
   Star,
   Trash2,
@@ -30,6 +31,7 @@ import {
   type SortOption,
 } from "@/lib/marketplace-data";
 import { useMarketplace } from "@/lib/marketplace-store";
+import { springPop } from "@/lib/motion";
 
 export function MarketplaceHub({ standalone = false }: { standalone?: boolean }) {
   const { lang, t, pick } = useI18n();
@@ -111,7 +113,6 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
     });
 
     return [...filtered].sort((a, b) => {
-      // Always keep user's newly posted service easy to spot if equal, otherwise sort by chosen criterion
       if (sortBy === "top-rated") {
         return b.rating - a.rating || b.reviewsCount - a.reviewsCount;
       }
@@ -191,80 +192,88 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
       {/* Header + Cute Dual-Role Switcher */}
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <Reveal>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-butter px-3.5 py-1 text-xs font-extrabold text-[#8a4b00]">
-            <Sparkles className="size-3.5" />
-            {roleMode === "taker"
-              ? t("Search · Read Reviews · Continue", "تلاش کریں · ریویوز پڑھیں · آگے بڑھیں")
-              : t("Post Your Service · Start Earning", "اپنی سروس پوسٹ کریں · کمائی شروع کریں")}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-butter px-3.5 py-1 text-xs font-extrabold text-[#8a4b00]">
+              <Sparkles className="size-3.5" />
+              {roleMode === "taker"
+                ? t("Any Job · Any Service", "ہر قسم کی جاب · ہر قسم کی سروس")
+                : t("Get Any Kind of Job · Post Your Skill", "کوئی بھی جاب حاصل کریں · سروس لگائیں")}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-soft px-3 py-1 text-xs font-extrabold text-emerald">
+              <ShieldCheck className="size-3.5" />
+              {t("All Users Verified", "تمام صارفین تصدیق شدہ")}
+            </span>
+          </div>
           <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             {roleMode === "taker"
               ? t(
-                  "Pick the best pro by verified ★ reviews & ratings",
-                  "تصدیق شدہ ریویوز اور ★ ریٹنگز کی بنیاد پر بہترین ماہر چنیں",
+                  "From Electricians, Baristas & Cashiers to Freelance Pros",
+                  "الیکٹریشن، بارسٹا اور کیشیئر سے لے کر فری لانس ماہرین تک",
                 )
               : t(
-                  "Post the service you offer — it goes live immediately!",
-                  "اپنی سروس پوسٹ کریں — یہ فوراً فہرست میں شامل ہو جائے گی!",
+                  "Post the service you offer — get any kind of job!",
+                  "اپنی سروس پوسٹ کریں — ہر قسم کا کام اور جاب حاصل کریں!",
                 )}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             {roleMode === "taker"
               ? t(
-                  "Search any service below, compare real customer ratings and feedback, and click Continue to book.",
-                  "نیچے مطلوبہ سروس تلاش کریں، گاہکوں کے اصلی ریویوز دیکھیں اور آگے بڑھیں پر کلک کریں۔",
+                  "Every user on FlexiWork is verified. Search any on-site job/service or freelance skill, compare ★ reviews & ratings, and tap Continue.",
+                  "فلیکسی ورک پر ہر صارف تصدیق شدہ ہے۔ مقامی خدمات، کیفے/اسٹور اسٹاف یا فری لانس ماہرین تلاش کریں، ریویوز دیکھیں اور آگے بڑھیں۔",
                 )
               : t(
-                  "Fill in what you offer once and your service card is added directly to the FlexiWork search directory.",
-                  "بس اپنی سروس کی تفصیل درج کریں اور آپ کا کارڈ فوراً مارکیٹ میں نظر آنے لگے گا۔",
+                  "Whether you're an electrician, barista, cashier, video editor, or programmer — post your service directly and appear in search immediately.",
+                  "خواہ آپ الیکٹریشن ہوں، بارسٹا، کیشیئر، ویڈیو ایڈیٹر یا پروگرامر — اپنی سروس سیدھا پوسٹ کریں۔",
                 )}
           </p>
         </Reveal>
 
         {/* Adorable Dual-Role Pill Switcher */}
-        <LayoutGroup id="hub-cute-switch">
-          <div className="inline-grid grid-cols-2 rounded-full border-2 border-[var(--line-strong)] bg-white p-1.5 shadow-2xs sm:min-w-[400px]">
-            <button
-              type="button"
-              onClick={() => setRoleMode("taker")}
-              className={`relative flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-xs font-extrabold transition-colors sm:text-sm cursor-pointer ${
-                roleMode === "taker" ? "text-white" : "text-muted hover:text-ink"
-              }`}
-            >
-              {roleMode === "taker" ? (
-                <motion.span
-                  layoutId={reduce ? undefined : "hub-cute-pill"}
-                  className="absolute inset-0 rounded-full bg-teal"
-                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                />
-              ) : null}
-              <Search className="relative z-10 size-4" />
-              <span className="relative z-10">
-                {t("Find a Service", "سروس تلاش کریں")}
-              </span>
-            </button>
+        <Reveal delay={0.06}>
+          <LayoutGroup id="hub-cute-switch">
+            <div className="inline-grid grid-cols-2 rounded-full border-2 border-[var(--line-strong)] bg-white p-1.5 shadow-2xs sm:min-w-[400px]">
+              <button
+                type="button"
+                onClick={() => setRoleMode("taker")}
+                className={`relative flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-xs font-extrabold transition-colors sm:text-sm cursor-pointer ${
+                  roleMode === "taker" ? "text-white" : "text-muted hover:text-ink"
+                }`}
+              >
+                {roleMode === "taker" ? (
+                  <motion.span
+                    layoutId={reduce ? undefined : "hub-cute-pill"}
+                    className="absolute inset-0 rounded-full bg-teal"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  />
+                ) : null}
+                <Search className="relative z-10 size-4" />
+                <span className="relative z-10">
+                  {t("Get Any Service", "کوئی بھی سروس لیں")}
+                </span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setRoleMode("provider")}
-              className={`relative flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-xs font-extrabold transition-colors sm:text-sm cursor-pointer ${
-                roleMode === "provider" ? "text-white" : "text-muted hover:text-ink"
-              }`}
-            >
-              {roleMode === "provider" ? (
-                <motion.span
-                  layoutId={reduce ? undefined : "hub-cute-pill"}
-                  className="absolute inset-0 rounded-full bg-coral"
-                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                />
-              ) : null}
-              <PlusCircle className="relative z-10 size-4" />
-              <span className="relative z-10">
-                {t("Post a Service", "اپنی سروس لگائیں")}
-              </span>
-            </button>
-          </div>
-        </LayoutGroup>
+              <button
+                type="button"
+                onClick={() => setRoleMode("provider")}
+                className={`relative flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-xs font-extrabold transition-colors sm:text-sm cursor-pointer ${
+                  roleMode === "provider" ? "text-white" : "text-muted hover:text-ink"
+                }`}
+              >
+                {roleMode === "provider" ? (
+                  <motion.span
+                    layoutId={reduce ? undefined : "hub-cute-pill"}
+                    className="absolute inset-0 rounded-full bg-coral"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  />
+                ) : null}
+                <PlusCircle className="relative z-10 size-4" />
+                <span className="relative z-10">
+                  {t("Post Service / Get Job", "سروس لگائیں / جاب لیں")}
+                </span>
+              </button>
+            </div>
+          </LayoutGroup>
+        </Reveal>
       </div>
 
       <AnimatePresence mode="wait">
@@ -278,13 +287,13 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
             transition={{ duration: 0.25 }}
             className="mt-8"
           >
-            {/* Cute Pastel Category Pills Dock */}
+            {/* Cute Pastel Category Pills Dock with Scroll Pop */}
             <div
               className="flex gap-2.5 overflow-x-auto pb-3"
               role="tablist"
               aria-label={t("Service categories", "خدمات کی اقسام")}
             >
-              {categories.map((c) => {
+              {categories.map((c, idx) => {
                 const active = selectedCategory === c.id;
                 const count =
                   c.id === "all"
@@ -297,14 +306,18 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    whileHover={reduce ? undefined : { y: -2 }}
-                    whileTap={reduce ? undefined : { scale: 0.97 }}
+                    initial={reduce ? false : { opacity: 0, scale: 0.84, y: 18 }}
+                    whileInView={reduce ? undefined : { opacity: 1, scale: 1, y: 0 }}
+                    viewport={{ once: false, amount: 0.15 }}
+                    transition={{ ...springPop, delay: Math.min(idx * 0.03, 0.24) }}
+                    whileHover={reduce ? undefined : { y: -3, scale: 1.03 }}
+                    whileTap={reduce ? undefined : { scale: 0.96 }}
                     onClick={() => setSelectedCategory(c.id)}
                     style={{
                       backgroundColor: active ? "#16424a" : c.bgTint,
                       color: active ? "#ffffff" : c.accent,
                     }}
-                    className="flex shrink-0 items-center gap-2.5 rounded-2xl border border-black/6 px-4 py-3 text-left shadow-2xs transition-all cursor-pointer"
+                    className="flex shrink-0 items-center gap-2.5 rounded-2xl border border-black/6 px-4 py-3 text-left shadow-2xs transition-colors cursor-pointer"
                   >
                     <span className="text-lg leading-none">{c.emoji}</span>
                     <span>
@@ -316,7 +329,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                           active ? "text-white/80" : "opacity-75"
                         }`}
                       >
-                        {count} {t("options", "ماہرین")}
+                        {count} {t("verified", "تصدیق شدہ")}
                       </span>
                     </span>
                   </motion.button>
@@ -325,9 +338,8 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
             </div>
 
             {/* Search + Filters + Sort by Reviews Bar */}
-            <div className="mt-4 rounded-[1.75rem] border-2 border-[var(--line)] bg-white p-4 shadow-2xs">
+            <Reveal className="mt-4 rounded-[1.75rem] border-2 border-[var(--line)] bg-white p-4 shadow-2xs">
               <div className="grid gap-3 lg:grid-cols-12 lg:items-center">
-                {/* Search Box */}
                 <div className="relative lg:col-span-5">
                   <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-teal" />
                   <input
@@ -335,20 +347,20 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={t(
-                      "Search service, skill, or city…",
-                      "سروس، مہارت یا شہر تلاش کریں…",
+                      "Search Electrician, Barista, Cashier, Editing, Programming…",
+                      "تلاش کریں: الیکٹریشن، بارسٹا، کیشیئر، ایڈیٹنگ، پروگرامنگ…",
                     )}
                     className="min-h-11 w-full rounded-full border border-[var(--line-strong)] bg-[#fffdf9] pr-4 pl-11 text-sm font-medium text-ink outline-none focus:border-teal"
                   />
                 </div>
 
-                {/* Doorstep / Online Segment */}
+                {/* On-Site Jobs & Services vs Freelance Segment */}
                 <div className="flex rounded-full bg-paper p-1 lg:col-span-4">
                   {(
                     [
                       { id: "all", label: t("All", "سب") },
-                      { id: "onsite", label: t("🏠 Doorstep", "🏠 گھر پر") },
-                      { id: "remote", label: t("💻 Online", "💻 آن لائن") },
+                      { id: "onsite", label: t("🏠 On-Site & Shifts", "🏠 مقامی و شفٹ") },
+                      { id: "remote", label: t("💻 Freelance", "💻 فری لانس") },
                     ] as const
                   ).map((seg) => (
                     <button
@@ -422,16 +434,17 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                   })}
                 </div>
 
-                <span className="text-xs font-bold text-muted">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald">
+                  <BadgeCheck className="size-3.5" />
                   {sortedAndFiltered.length}{" "}
-                  {t("verified services found", "تصدیق شدہ خدمات ملیں")}
+                  {t("verified pros ready", "تصدیق شدہ ماہرین دستیاب")}
                 </span>
               </div>
-            </div>
+            </Reveal>
 
-            {/* Service Cards Grid */}
+            {/* Service Cards Grid with Scroll Pop Animations */}
             {sortedAndFiltered.length === 0 ? (
-              <div className="mt-8 rounded-[2rem] border-2 border-dashed border-[var(--line-strong)] bg-white p-12 text-center">
+              <Reveal className="mt-8 rounded-[2rem] border-2 border-dashed border-[var(--line-strong)] bg-white p-12 text-center">
                 <p className="text-3xl">🔍</p>
                 <p className="mt-2 font-display text-lg font-extrabold text-ink">
                   {t(
@@ -441,8 +454,8 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                 </p>
                 <p className="mt-1 text-sm text-muted">
                   {t(
-                    "Clear filters to browse all top-rated professionals.",
-                    "تمام بہترین ماہرین دیکھنے کے لیے فلٹر صاف کریں۔",
+                    "Clear filters to browse all verified professionals.",
+                    "تمام تصدیق شدہ ماہرین دیکھنے کے لیے فلٹر صاف کریں۔",
                   )}
                 </p>
                 <MagneticButton
@@ -458,7 +471,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                 >
                   {t("Reset Search & Filters", "تمام خدمات دکھائیں")}
                 </MagneticButton>
-              </div>
+              </Reveal>
             ) : (
               <div className="mt-7 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {sortedAndFiltered.map((item, idx) => {
@@ -467,18 +480,35 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
 
                   return (
                     <motion.article
-                      layout
                       key={item.id}
-                      initial={reduce ? false : { opacity: 0, y: 18 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      initial={
+                        reduce
+                          ? false
+                          : { opacity: 0, scale: 0.86, y: 32 }
+                      }
+                      whileInView={
+                        reduce
+                          ? undefined
+                          : { opacity: 1, scale: 1, y: 0 }
+                      }
+                      whileHover={
+                        reduce
+                          ? undefined
+                          : { y: -5, scale: 1.014 }
+                      }
+                      viewport={{
+                        once: false,
+                        amount: 0.12,
+                        margin: "0px 0px -24px 0px",
+                      }}
                       transition={{
-                        duration: 0.32,
-                        delay: Math.min(idx * 0.04, 0.24),
+                        ...springPop,
+                        delay: (idx % 3) * 0.06,
                       }}
                       className="card-cute group flex flex-col justify-between rounded-[2rem] p-5"
                     >
                       <div>
-                        {/* Cute Top Ribbon: Category + Top Rated / Added by You */}
+                        {/* Cute Top Ribbon */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span
                             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold"
@@ -506,11 +536,15 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                               <span className="inline-flex items-center gap-1 rounded-full bg-coral-soft px-2.5 py-1 text-[11px] font-extrabold text-coral">
                                 ⚡ {t("Urgent", "فوری")}
                               </span>
-                            ) : null}
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-lavender px-2.5 py-1 text-[11px] font-extrabold text-[#4c1d95]">
+                                💻 {t("Freelance", "فری لانس")}
+                              </span>
+                            )}
                           </div>
                         </div>
 
-                        {/* Provider Profile Row */}
+                        {/* Verified Provider Profile Row */}
                         <div className="mt-4 flex items-center gap-3">
                           <div className="relative">
                             <div
@@ -537,12 +571,13 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                                   ? item.providerNameUr
                                   : item.providerName}
                               </h3>
-                              {item.cnicVerified ? (
-                                <BadgeCheck
-                                  className="size-4 shrink-0 text-emerald"
-                                  aria-label="CNIC Verified"
-                                />
-                              ) : null}
+                              <span
+                                className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-soft px-2 py-0.5 text-[10px] font-extrabold text-emerald"
+                                title="Verified User"
+                              >
+                                <BadgeCheck className="size-3" />
+                                {t("Verified", "تصدیق شدہ")}
+                              </span>
                             </div>
                             <p className="truncate text-xs font-semibold text-muted">
                               {pick(item.personaTag)}
@@ -672,8 +707,12 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
             className="mt-8 grid gap-6 lg:grid-cols-12"
           >
             {/* Left 7 Cols: Cute Direct Service Posting Form */}
-            <form
+            <motion.form
               onSubmit={handlePublishService}
+              initial={reduce ? false : { opacity: 0, scale: 0.88, y: 26 }}
+              whileInView={reduce ? undefined : { opacity: 1, scale: 1, y: 0 }}
+              viewport={{ once: false, amount: 0.12 }}
+              transition={springPop}
               className="card-cute rounded-[2.1rem] p-6 sm:p-8 lg:col-span-7"
             >
               <div className="flex items-center gap-3">
@@ -683,26 +722,25 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                 <div>
                   <h3 className="font-display text-xl font-extrabold text-ink">
                     {t(
-                      "Post What Service You Are Offering",
-                      "بتائیں آپ کون سی سروس پیش کر رہے ہیں",
+                      "Post What Service You Offer — Get Any Job!",
+                      "بتائیں آپ کون سی سروس پیش کر رہے ہیں — ہر قسم کا کام پائیں!",
                     )}
                   </h3>
                   <p className="text-xs text-muted">
                     {t(
-                      "As soon as you post, customers searching this category can see your card, reviews, and book you!",
-                      "پوسٹ کرتے ہی آپ کی سروس تلاش کرنے والے گاہکوں کو فوری نظر آئے گی!",
+                      "Electrician, Barista, Cashier, Plumber, Cleaner, or Freelance Editor & Programmer — post directly as a verified user!",
+                      "الیکٹریشن، بارسٹا، کیشیئر، پلمبر یا فری لانس ایڈیٹر و پروگرامر — تصدیق شدہ صارف کے طور پر فوراً شامل کریں!",
                     )}
                   </p>
                 </div>
               </div>
 
               <div className="mt-6 grid gap-4">
-                {/* Cute Category Selector Grid */}
                 <div>
                   <span className="block text-xs font-extrabold text-ink">
-                    {t("1. Pick your service category", "1. اپنی سروس کا شعبہ چنیں")}
+                    {t("1. Pick your service or job category", "1. اپنی سروس یا جاب کا شعبہ چنیں")}
                   </span>
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
                     {categories
                       .filter(
                         (
@@ -728,7 +766,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                               backgroundColor: active ? "#16424a" : c.bgTint,
                               color: active ? "#ffffff" : c.accent,
                             }}
-                            className="flex items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-xs font-extrabold transition-transform active:scale-97 cursor-pointer"
+                            className="flex items-center gap-1.5 rounded-2xl px-3 py-2.5 text-left text-xs font-extrabold transition-transform active:scale-97 cursor-pointer"
                           >
                             <span className="text-base">{c.emoji}</span>
                             <span className="truncate">{pick(c.short)}</span>
@@ -740,7 +778,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-xs font-extrabold text-ink">
-                    {t("2. Your Display Name", "2. آپ کا نام")}
+                    {t("2. Your Verified Name", "2. آپ کا تصدیق شدہ نام")}
                     <input
                       type="text"
                       required
@@ -775,8 +813,8 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder={t(
-                      "e.g. Urgent Home Electrician — UPS, Breaker & Wiring / Viral Reels Video Editor",
-                      "مثلاً ماہر الیکٹریشن برائے یو پی ایس اور وائرنگ / ویڈیو ایڈیٹنگ",
+                      "e.g. Urgent Electrician / Specialty Café Barista / POS Cashier / Freelance Video Editor",
+                      "مثلاً ماہر الیکٹریشن / کیفے بارسٹا / کیشیئر / فری لانس ویڈیو ایڈیٹر",
                     )}
                     className="mt-1.5 min-h-12 w-full rounded-2xl border border-[var(--line-strong)] bg-[#fffdf9] px-4 text-sm font-normal text-ink outline-none focus:border-teal"
                   />
@@ -784,7 +822,7 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-xs font-extrabold text-ink">
-                    {t("Service Mode", "سروس کا طریقہ")}
+                    {t("Work Mode", "کام کا طریقہ")}
                     <select
                       value={newDelivery}
                       onChange={(e) =>
@@ -793,13 +831,13 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                       className="mt-1.5 min-h-11 w-full rounded-2xl border border-[var(--line-strong)] bg-[#fffdf9] px-3.5 text-xs font-bold text-ink"
                     >
                       <option value="onsite">
-                        {t("🏠 Visit Customer's Place", "🏠 گاہک کے گھر/دفتر پر")}
+                        {t("🏠 On-Site / Shift / Home Visit", "🏠 مقامی / شفٹ / گھر پر")}
                       </option>
                       <option value="remote">
-                        {t("💻 Online / Remote", "💻 آن لائن / ریموٹ")}
+                        {t("💻 Freelance / Online", "💻 فری لانس / آن لائن")}
                       </option>
                       <option value="hybrid">
-                        {t("✨ Both Doorstep & Online", "✨ دونوں سہولیات")}
+                        {t("✨ Both On-Site & Freelance", "✨ دونوں سہولیات")}
                       </option>
                     </select>
                   </label>
@@ -832,8 +870,8 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                     value={newSkills}
                     onChange={(e) => setNewSkills(e.target.value)}
                     placeholder={t(
-                      "e.g. UPS Repair, Solar Check, 10 Years Exp",
-                      "مثلاً یو پی ایس مرمت، سولر چیک اپ، فوری آمد",
+                      "e.g. Latte Art, POS Billing, UPS Repair, Premiere Pro",
+                      "مثلاً لاٹے آرٹ، پی او ایس بلنگ، یو پی ایس مرمت، ویڈیو ایڈیٹنگ",
                     )}
                     className="mt-1.5 min-h-11 w-full rounded-2xl border border-[var(--line-strong)] bg-[#fffdf9] px-4 text-xs font-normal text-ink outline-none focus:border-teal"
                   />
@@ -846,8 +884,8 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                     value={newSummary}
                     onChange={(e) => setNewSummary(e.target.value)}
                     placeholder={t(
-                      "Tell customers why they'll love working with you…",
-                      "گاہکوں کو اپنے کام کے معیار اور رفتار کے بارے میں بتائیں…",
+                      "Tell customers or employers why they'll love hiring you…",
+                      "گاہکوں کو اپنے کام کے معیار اور تجربے کے بارے میں بتائیں…",
                     )}
                     className="mt-1.5 w-full rounded-2xl border border-[var(--line-strong)] bg-[#fffdf9] px-4 py-2.5 text-xs font-normal text-ink outline-none focus:border-teal"
                   />
@@ -861,8 +899,8 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                     className="size-4 accent-coral"
                   />
                   {t(
-                    "⚡ Mark me available for urgent same-hour bookings",
-                    "⚡ مجھے فوری بکنگ کے لیے دستیاب دکھائیں",
+                    "⚡ Available for urgent same-hour shifts or bookings",
+                    "⚡ فوری شفٹ یا بکنگ کے لیے دستیاب دکھائیں",
                   )}
                 </label>
 
@@ -873,15 +911,16 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                 >
                   <PlusCircle className="size-4" />
                   {t(
-                    "Add My Service to FlexiWork Now",
-                    "میری سروس ابھی فلیکسی ورک میں شامل کریں",
+                    "Add My Verified Service Now",
+                    "میری تصدیق شدہ سروس ابھی شامل کریں",
                   )}
                 </MagneticButton>
 
                 {justPublished ? (
                   <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={springPop}
                     className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-emerald-soft px-4 py-3 text-xs font-extrabold text-emerald"
                   >
                     <span className="inline-flex items-center gap-1.5">
@@ -904,11 +943,11 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                   </motion.div>
                 ) : null}
               </div>
-            </form>
+            </motion.form>
 
             {/* Right 5 Cols: Your Live Posted Services Preview */}
             <div className="grid content-start gap-4 lg:col-span-5">
-              <div className="card-cute rounded-[2rem] p-6">
+              <Reveal delay={0.05} className="card-cute rounded-[2rem] p-6">
                 <div className="flex items-center justify-between">
                   <h3 className="font-display text-lg font-extrabold text-ink">
                     {t("Your Posted Services", "آپ کی پوسٹ کردہ خدمات")}
@@ -929,8 +968,8 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-muted">
                       {t(
-                        "Once posted, your service card appears right alongside top pros so anyone searching can pick you.",
-                        "پوسٹ کرتے ہی آپ کا کارڈ مین فہرست میں آ جائے گا جہاں ہر کوئی آپ کو بک کر سکے گا۔",
+                        "Once posted, your verified service card appears right alongside top pros so anyone searching can hire you.",
+                        "پوسٹ کرتے ہی آپ کا تصدیق شدہ کارڈ مین فہرست میں آ جائے گا۔",
                       )}
                     </p>
                   </div>
@@ -941,8 +980,11 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                         (c) => c.id === srv.category,
                       );
                       return (
-                        <div
+                        <motion.div
                           key={srv.id}
+                          initial={reduce ? false : { opacity: 0, scale: 0.9 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={springPop}
                           className="rounded-2xl border border-[var(--line-strong)] bg-[#fffdf9] p-4"
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -987,42 +1029,41 @@ export function MarketplaceHub({ standalone = false }: { standalone?: boolean })
                               {t("See in Directory →", "فہرست میں دیکھیں ←")}
                             </button>
                           </div>
-                        </div>
+                        </motion.div>
                       );
                     })}
                   </div>
                 )}
-              </div>
+              </Reveal>
 
-              {/* Cute Tip Card */}
-              <div className="rounded-[2rem] border border-amber/25 bg-butter/65 p-6">
+              <Reveal delay={0.12} className="rounded-[2rem] border border-amber/25 bg-butter/65 p-6">
                 <p className="font-display text-base font-extrabold text-[#7c4200]">
-                  ⭐ {t("How to rank #1 in search", "تلاش میں نمبر 1 کیسے آئیں؟")}
+                  🛡️ {t("100% Verified Community", "100% تصدیق شدہ کمیونٹی")}
                 </p>
                 <ul className="mt-2.5 grid gap-2 text-xs font-medium text-[#7c4200]/90">
                   <li>
                     •{" "}
                     {t(
-                      "Write a clear title (e.g. 'Urgent UPS & Home Electrician').",
-                      "واضح عنوان لکھیں تاکہ لوگ آسانی سے تلاش کر سکیں۔",
+                      "All users on FlexiWork — both service takers and providers — are verified.",
+                      "فلیکسی ورک کے تمام صارفین (گاہک اور فراہم کنندہ) مکمل تصدیق شدہ ہیں۔",
                     )}
                   </li>
                   <li>
                     •{" "}
                     {t(
-                      "Deliver great work — 5★ customer reviews push your card to the top!",
-                      "بہترین کام کریں — 5 اسٹار ریویوز آپ کے کارڈ کو سب سے اوپر لاتے ہیں!",
+                      "Get any kind of job: from café Barista & store Cashier shifts to Electrician visits & Freelance gigs.",
+                      "ہر قسم کی جاب پائیں: بارسٹا اور کیشیئر سے لے کر الیکٹریشن اور فری لانسنگ تک۔",
                     )}
                   </li>
                   <li>
                     •{" "}
                     {t(
-                      "Keep your CNIC verified badge active for instant family trust.",
-                      "شناختی کارڈ تصدیق کا بیج فیملیز کا اعتماد بڑھاتا ہے۔",
+                      "5★ reviews push your service card to the top of search!",
+                      "5 اسٹار ریویوز آپ کی سروس کو سب سے اوپر لاتے ہیں!",
                     )}
                   </li>
                 </ul>
-              </div>
+              </Reveal>
             </div>
           </motion.div>
         )}
